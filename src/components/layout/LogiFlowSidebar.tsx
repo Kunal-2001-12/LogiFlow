@@ -11,17 +11,22 @@ import {
   UserCircle, 
   Wrench, 
   MapPin, 
-  FileText 
+  FileText,
+  Activity,
+  History,
+  ShieldCheck
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const menuItems = [
   { name: "Dashboard", icon: LayoutDashboard, href: "/dashboard" },
-  { name: "Orders", icon: Package, href: "/orders" },
-  { name: "Fleet Tracking", icon: MapPin, href: "/fleet" },
+  { name: "Trips & Orders", icon: Package, href: "/orders" },
+  { name: "Fleet Live", icon: MapPin, href: "/fleet" },
   { name: "Maintenance", icon: Wrench, href: "/maintenance" },
+  { name: "Reports", icon: FileText, href: "/reports" },
+  { name: "Audit Trail", icon: History, href: "/audit" },
   { name: "Client Portal", icon: UserCircle, href: "/client" },
-  { name: "Driver App", icon: Truck, href: "/driver" },
+  { name: "Driver Console", icon: Truck, href: "/driver" },
 ];
 
 export function LogiFlowSidebar() {
@@ -30,26 +35,35 @@ export function LogiFlowSidebar() {
   return (
     <aside className="w-64 bg-primary text-primary-foreground flex-col hidden md:flex min-h-screen">
       <div className="p-6 border-b border-white/10">
-        <h1 className="text-2xl font-bold tracking-tight text-accent">LogiFlow</h1>
-        <p className="text-xs text-white/60">Fleet Intelligence</p>
+        <div className="flex items-center gap-2">
+          <div className="h-8 w-8 bg-accent rounded flex items-center justify-center">
+            <ShieldCheck className="text-primary h-5 w-5" />
+          </div>
+          <div>
+            <h1 className="text-xl font-bold tracking-tight text-accent leading-none">LogiFlow</h1>
+            <p className="text-[10px] text-white/60 mt-1 uppercase tracking-widest">Fleet Intelligence</p>
+          </div>
+        </div>
       </div>
-      <nav className="flex-1 p-4 space-y-2">
+      <nav className="flex-1 p-4 space-y-1">
         {menuItems.map((item) => (
           <Link
             key={item.name}
             href={item.href}
             className={cn(
-              "flex items-center gap-3 px-4 py-3 rounded-lg transition-colors hover:bg-white/10",
-              pathname === item.href ? "bg-accent text-accent-foreground font-semibold" : "text-white/80"
+              "flex items-center gap-3 px-4 py-3 rounded-lg transition-all hover:bg-white/10",
+              pathname === item.href 
+                ? "bg-accent text-primary font-bold shadow-lg" 
+                : "text-white/70 hover:text-white"
             )}
           >
-            <item.icon className="w-5 h-5" />
+            <item.icon className={cn("w-5 h-5", pathname === item.href ? "text-primary" : "text-accent")} />
             <span>{item.name}</span>
           </Link>
         ))}
       </nav>
       <div className="p-4 border-t border-white/10">
-        <div className="flex items-center gap-3 px-4 py-3 text-white/60">
+        <div className="flex items-center gap-3 px-4 py-3 text-white/60 hover:text-white cursor-pointer transition-colors">
           <Settings className="w-5 h-5" />
           <span>Settings</span>
         </div>

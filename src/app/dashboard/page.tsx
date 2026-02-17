@@ -1,8 +1,9 @@
 
 "use client";
 
+import { useEffect, useState, useMemo } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Package, Truck, Clock, Activity, CheckCircle, AlertTriangle } from "lucide-react";
+import { Package, Truck, Clock, AlertTriangle, TrendingUp, Activity, MapPin } from "lucide-react";
 import { 
   BarChart, 
   Bar, 
@@ -10,29 +11,38 @@ import {
   YAxis, 
   CartesianGrid, 
   Tooltip, 
-  ResponsiveContainer, 
-  LineChart, 
-  Line 
+  ResponsiveContainer,
+  PieChart,
+  Pie,
+  Cell
 } from "recharts";
-
-const data = [
-  { name: "Mon", deliveries: 45, delays: 2 },
-  { name: "Tue", deliveries: 52, delays: 5 },
-  { name: "Wed", deliveries: 38, delays: 1 },
-  { name: "Thu", deliveries: 65, delays: 3 },
-  { name: "Fri", deliveries: 48, delays: 4 },
-  { name: "Sat", deliveries: 25, delays: 0 },
-  { name: "Sun", deliveries: 15, delays: 0 },
-];
-
-const stats = [
-  { title: "Total Orders", value: "324", icon: Package, change: "+12%", color: "text-primary" },
-  { title: "Active Fleet", value: "48/52", icon: Truck, change: "92% Efficiency", color: "text-accent" },
-  { title: "Average ETA", value: "24m", icon: Clock, change: "-4m from avg", color: "text-blue-500" },
-  { title: "Active Alerts", value: "3", icon: AlertTriangle, change: "Check maintenance", color: "text-destructive" },
-];
+import { logiFlowApi } from "@/lib/logiflow-api";
 
 export default function Dashboard() {
+  const [trips, setTrips] = useState<any[]>([]);
+  const [vehicles, setVehicles] = useState<any[]>([]);
+
+  useEffect(() => {
+    logiFlowApi.ensureSeed();
+    setTrips(logiFlowApi.getTrips());
+    setVehicles(logiFlowApi.getVehicles());
+  }, []);
+
+  const stats = useMemo(() => [
+    { title: "Active Trips", value: trips.filter(t => t.status === "InTransit").length, icon: Truck, color: "text-accent" },
+    { title: "Total Fleet", value: vehicles.length, icon: Activity, color: "text-primary" },
+    { title: "Pending Orders", value: trips.filter(t => t.status === "Draft").length, icon: Package, color: "text-blue-500" },
+    { title: "System Alerts", value: 4, icon: AlertTriangle, color: "text-destructive" },
+  ], [trips, vehicles]);
+
+  const pieData = useMemo(() => [
+    { name: "In Transit", value: trips.filter(t => t.status === "InTransit").length },
+    { name: "Ready", value: trips.filter(t => t.status === "ReadyForPickup").length },
+    { name: "Draft", value: trips.filter(t => t.status === "Draft").length },
+  ], [trips]);
+
+  const COLORS = ['#1A535C', '#4ECDC4', '#E8F0FE'];
+
   return (
     <div className="space-y-6">
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
@@ -40,11 +50,11 @@ export default function Dashboard() {
           <Card key={stat.title} className="border-none shadow-md">
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
               <CardTitle className="text-sm font-medium">{stat.title}</CardTitle>
-              <stat.icon className={cn("h-4 w-4", stat.color)} />
+              <stat.icon className={`h-4 w-4 ${stat.color}`} />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold font-headline">{stat.value}</div>
-              <p className="text-xs text-muted-foreground">{stat.change}</p>
+              <div className="text-2xl font-bold">{stat.value}</div>
+              <p className="text-xs text-muted-foreground">Real-time update</p>
             </CardContent>
           </Card>
         ))}
@@ -53,46 +63,78 @@ export default function Dashboard() {
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-7">
         <Card className="col-span-4 border-none shadow-md">
           <CardHeader>
-            <CardTitle className="text-lg">Weekly Performance</CardTitle>
+            <CardTitle className="text-lg">Fleet Status Distribution</CardTitle>
           </CardHeader>
           <CardContent className="h-[300px]">
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={data}>
-                <CartesianGrid strokeDasharray="3 3" vertical={false} />
-                <XAxis dataKey="name" />
-                <YAxis />
+              <PieChart>
+                <Pie
+                  data={pieData}
+                  cx="50%"
+                  cy="50%"
+                  innerRadius={60}
+                  outerRadius={80}
+                  paddingAngle={5}
+                  dataKey="value"
+                >
+                  {pieData.map((entry, index) => (
+                    <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
+                  ))}
+                </Pie>
                 <Tooltip />
-                <Bar dataKey="deliveries" fill="hsl(var(--primary))" radius={[4, 4, 0, 0]} />
-                <Bar dataKey="delays" fill="hsl(var(--destructive))" radius={[4, 4, 0, 0]} />
-              </BarChart>
+              </PieChart>
             </ResponsiveContainer>
           </CardContent>
         </Card>
 
         <Card className="col-span-3 border-none shadow-md">
           <CardHeader>
-            <CardTitle className="text-lg">Recent Deliveries</CardTitle>
+            <CardTitle className="text-lg">Recent Anomalies</CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="space-y-6">
-              {[1, 2, 3, 4].map((i) => (
-                <div key={i} className="flex items-center gap-4">
-                  <div className="h-9 w-9 rounded-full bg-secondary flex items-center justify-center">
-                    <CheckCircle className="h-5 w-5 text-accent" />
+            <div className="space-y-4">
+              {trips.filter(t => t.actualFuelL > t.expectedFuelL + 20).slice(0, 4).map((t) => (
+                <div key={t.id} className="flex items-center gap-4 p-3 bg-secondary/50 rounded-lg">
+                  <AlertTriangle className="h-5 w-5 text-destructive" />
+                  <div className="flex-1">
+                    <p className="text-sm font-medium">Fuel Deviation: {t.vehicleReg}</p>
+                    <p className="text-xs text-muted-foreground">+{t.actualFuelL - t.expectedFuelL}L above expected</p>
                   </div>
-                  <div className="flex-1 space-y-1">
-                    <p className="text-sm font-medium leading-none">Order #LF-{(1000 + i)} Delivered</p>
-                    <p className="text-xs text-muted-foreground">Chicago Warehouse to Downtown Hub</p>
-                  </div>
-                  <div className="text-xs text-muted-foreground">2h ago</div>
                 </div>
               ))}
             </div>
           </CardContent>
         </Card>
       </div>
+
+      <Card className="border-none shadow-md bg-white">
+        <CardHeader>
+          <CardTitle className="text-lg flex items-center gap-2">
+            <MapPin className="h-5 w-5 text-accent" />
+            Live Fleet Tracking Map
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="h-[400px] w-full bg-slate-100 rounded-xl relative overflow-hidden flex items-center justify-center">
+             <div className="text-muted-foreground flex flex-col items-center gap-2">
+                <Truck className="h-10 w-10 animate-bounce text-primary" />
+                <span className="font-semibold text-lg">GPS Simulation Active</span>
+                <span className="text-xs">Tracking {trips.filter(t => t.status === 'InTransit').length} active vehicles</span>
+             </div>
+             {/* Simple visual representation of GPS dots */}
+             {trips.filter(t => t.status === 'InTransit').map((t, i) => (
+                <div 
+                  key={t.id} 
+                  className="absolute w-3 h-3 bg-accent rounded-full border-2 border-white animate-pulse"
+                  style={{ 
+                    top: `${40 + (Math.sin(i) * 30)}%`, 
+                    left: `${40 + (Math.cos(i) * 30)}%` 
+                  }}
+                />
+             ))}
+          </div>
+        </CardContent>
+      </Card>
     </div>
   );
 }
-
-import { cn } from "@/lib/utils";
