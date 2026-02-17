@@ -95,4 +95,26 @@ Based on this information and real-time data, provide:
 1. A detailed suggestedRoute with key waypoints.
 2. An estimatedTime for the route.
 3. An estimatedDistance for the route.
-4. A list of considerations that influenced your decision (e.g., 
+4. A list of considerations that influenced your decision (e.g., traffic congestion, weather events).`,
+});
+
+export async function routeOptimizationSuggestions(
+  input: RouteOptimizationSuggestionsInput
+): Promise<RouteOptimizationSuggestionsOutput> {
+  return routeOptimizationFlow(input);
+}
+
+const routeOptimizationFlow = ai.defineFlow(
+  {
+    name: 'routeOptimizationFlow',
+    inputSchema: RouteOptimizationSuggestionsInputSchema,
+    outputSchema: RouteOptimizationSuggestionsOutputSchema,
+  },
+  async (input) => {
+    const { output } = await routeOptimizationPrompt(input);
+    if (!output) {
+      throw new Error('Failed to generate route suggestions.');
+    }
+    return output;
+  }
+);
