@@ -1,0 +1,23 @@
+
+{
+  "placeholderImages": [
+    {
+      "id": "fleet-hero",
+      "description": "Commercial fleet of trucks parked in a lot",
+      "imageUrl": "https://picsum.photos/seed/logiflow1/1200/600",
+      "imageHint": "commercial trucks"
+    },
+    {
+      "id": "driver-profile",
+      "description": "Professional truck driver smiling",
+      "imageUrl": "https://picsum.photos/seed/driver1/400/400",
+      "imageHint": "truck driver"
+    },
+    {
+      "id": "warehouse-cargo",
+      "description": "Interior of a modern logistics warehouse",
+      "imageUrl": "https://picsum.photos/seed/warehouse1/800/600",
+      "imageHint": "logistics warehouse"
+    }
+  ]
+}
