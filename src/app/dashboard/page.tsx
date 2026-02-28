@@ -5,26 +5,21 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { 
   Truck, 
   AlertTriangle, 
-  TrendingUp, 
   Activity, 
   Fuel, 
-  Clock, 
-  ChevronRight,
   ShieldCheck,
   Zap,
-  ArrowUpRight
+  ArrowUpRight,
+  ChevronRight,
+  TrendingUp,
+  Box
 } from "lucide-react";
 import { 
-  BarChart, 
-  Bar, 
   XAxis, 
   YAxis, 
   CartesianGrid, 
   Tooltip, 
   ResponsiveContainer,
-  PieChart,
-  Pie,
-  Cell,
   AreaChart,
   Area
 } from "recharts";
@@ -67,99 +62,111 @@ export default function Dashboard() {
     return trips.filter(t => (t.actualFuelL - t.expectedFuelL) >= 15).slice(0, 4);
   }, [trips]);
 
-  const COLORS = ['#1A535C', '#FF6B6B', '#4ECDC4', '#10B981'];
-
   return (
-    <div className="space-y-8 animate-in fade-in duration-1000 command-center-grid p-1">
+    <div className="space-y-8 animate-in fade-in duration-1000">
       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
         {stats.map((stat) => (
-          <Card key={stat.title} className="border-none shadow-2xl overflow-hidden glass-card hover:ring-2 hover:ring-accent/40 transition-all duration-500 group">
-            <CardContent className="p-8">
-              <div className="flex items-center justify-between mb-6">
-                <div className={`p-4 rounded-[1.5rem] ${stat.bg} group-hover:scale-110 transition-transform`}>
-                  <stat.icon className={`h-7 w-7 ${stat.color}`} />
+          <Card key={stat.title} className="border-none shadow-xl overflow-hidden glass-card group hover:-translate-y-1 transition-all duration-300">
+            <CardContent className="p-6">
+              <div className="flex items-center justify-between mb-4">
+                <div className={`p-3 rounded-2xl ${stat.bg} group-hover:scale-110 transition-transform`}>
+                  <stat.icon className={`h-6 w-6 ${stat.color}`} />
                 </div>
                 <div className="text-right">
-                  <Badge variant="secondary" className="bg-slate-100 text-slate-500 font-black text-[10px] uppercase tracking-widest px-3 py-1">LIVE</Badge>
+                  <Badge variant="outline" className="text-[8px] font-black uppercase tracking-widest border-slate-200">Live Vector</Badge>
                   <div className="text-[10px] font-black text-accent mt-1 flex items-center gap-1 justify-end">
                     <ArrowUpRight className="h-3 w-3" /> {stat.trend}
                   </div>
                 </div>
               </div>
-              <div className="text-5xl font-black text-primary tracking-tighter mb-2 text-glow">{stat.value}</div>
-              <p className="text-[10px] font-black uppercase tracking-[0.3em] text-muted-foreground">{stat.title}</p>
+              <div className="text-4xl font-black text-primary tracking-tighter mb-1 text-glow">{stat.value}</div>
+              <p className="text-[9px] font-black uppercase tracking-[0.2em] text-slate-400">{stat.title}</p>
             </CardContent>
           </Card>
         ))}
       </div>
 
-      <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-7">
-        <Card className="col-span-4 border-none shadow-3xl glass-card rounded-[3rem] overflow-hidden relative group">
-          <div className="scanline" />
-          <CardHeader className="flex flex-row items-center justify-between border-b border-slate-100 p-10 pb-8">
-            <CardTitle className="text-2xl font-black flex items-center gap-4 tracking-tighter">
-              <div className="p-3 bg-accent rounded-2xl glow-accent">
-                <Activity className="h-7 w-7 text-primary" />
+      <div className="grid gap-8 lg:grid-cols-7">
+        <Card className="lg:col-span-4 border-none shadow-2xl glass-card rounded-[2.5rem] overflow-hidden">
+          <CardHeader className="flex flex-row items-center justify-between p-8 pb-4">
+            <CardTitle className="text-xl font-black flex items-center gap-3 tracking-tighter">
+              <div className="p-2 bg-primary rounded-xl">
+                <Activity className="h-5 w-5 text-accent" />
               </div>
               Operational Flow Velocity
             </CardTitle>
-            <Button variant="ghost" size="sm" className="font-black text-xs uppercase tracking-widest text-accent hover:bg-accent/10">Full Telemetry <ChevronRight className="ml-2 h-4 w-4" /></Button>
+            <Button variant="ghost" size="sm" className="font-black text-[10px] uppercase tracking-[0.2em] text-accent">Full Telemetry <ChevronRight className="ml-1 h-3 w-3" /></Button>
           </CardHeader>
-          <CardContent className="h-[400px] p-10">
+          <CardContent className="h-[350px] p-8 pt-2">
             <ResponsiveContainer width="100%" height="100%">
               <AreaChart data={statusData}>
                 <defs>
-                  <linearGradient id="colorValue" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#4ECDC4" stopOpacity={0.4}/>
+                  <linearGradient id="colorFlow" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="5%" stopColor="#4ECDC4" stopOpacity={0.3}/>
                     <stop offset="95%" stopColor="#4ECDC4" stopOpacity={0}/>
                   </linearGradient>
                 </defs>
                 <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
-                <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fontSize: 10, fontWeight: 900, textTransform: 'uppercase', letterSpacing: '0.1em' }} />
+                <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fontSize: 10, fontWeight: 900, textTransform: 'uppercase' }} />
                 <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 10, fontWeight: 900 }} />
                 <Tooltip 
-                  contentStyle={{ borderRadius: '2rem', border: 'none', boxShadow: '0 32px 64px -12px rgba(0,0,0,0.12)', background: 'rgba(26, 83, 92, 0.95)', color: 'white' }}
+                  contentStyle={{ borderRadius: '1rem', border: 'none', boxShadow: '0 20px 40px rgba(0,0,0,0.1)', background: '#1A535C', color: 'white' }}
                 />
-                <Area type="monotone" dataKey="value" stroke="#4ECDC4" strokeWidth={6} fillOpacity={1} fill="url(#colorValue)" />
+                <Area type="monotone" dataKey="value" stroke="#4ECDC4" strokeWidth={4} fillOpacity={1} fill="url(#colorFlow)" />
               </AreaChart>
             </ResponsiveContainer>
           </CardContent>
         </Card>
 
-        <Card className="col-span-3 border-none shadow-3xl glass-card rounded-[3rem] overflow-hidden">
-          <CardHeader className="p-10 pb-6">
-            <CardTitle className="text-2xl font-black flex items-center gap-4 tracking-tighter text-rose-600">
-              <div className="p-3 bg-rose-50 rounded-2xl">
-                <Fuel className="h-7 w-7" />
+        <div className="lg:col-span-3 space-y-8">
+          <Card className="border-none shadow-2xl glass-card rounded-[2.5rem] overflow-hidden">
+            <CardHeader className="p-8 pb-4">
+              <CardTitle className="text-xl font-black flex items-center gap-3 tracking-tighter text-rose-600">
+                <div className="p-2 bg-rose-50 rounded-xl">
+                  <Fuel className="h-5 w-5" />
+                </div>
+                Critical Variances
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="p-8 pt-2">
+              <div className="space-y-4">
+                {fuelAnomalies.length === 0 ? (
+                  <div className="text-center py-12 text-slate-300 font-bold uppercase tracking-widest text-[10px]">No anomalies detected.</div>
+                ) : (
+                  fuelAnomalies.map((t) => (
+                    <div key={t.id} className="flex items-center gap-4 p-4 bg-slate-50 rounded-2xl border border-slate-100 hover:border-rose-100 transition-all group">
+                      <div className="h-10 w-10 rounded-xl bg-white flex items-center justify-center shadow-sm group-hover:bg-rose-500 transition-colors">
+                        <Fuel className="h-5 w-5 text-rose-500 group-hover:text-white" />
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <p className="text-xs font-black truncate text-primary uppercase">{t.vehicleReg}</p>
+                        <p className="text-[9px] font-bold text-slate-400 uppercase tracking-widest">{t.pickup} → {t.drop}</p>
+                      </div>
+                      <div className="text-right">
+                        <div className="text-lg font-black text-rose-600">+{Math.round(t.actualFuelL - t.expectedFuelL)}L</div>
+                        <div className="text-[8px] font-black text-rose-400 uppercase">Alert</div>
+                      </div>
+                    </div>
+                  ))
+                )}
               </div>
-              Critical Variances
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="p-10 pt-4">
-            <div className="space-y-5">
-              {fuelAnomalies.length === 0 ? (
-                <div className="text-center py-24 text-muted-foreground italic text-sm font-bold uppercase tracking-widest opacity-40">No critical deviations detected.</div>
-              ) : (
-                fuelAnomalies.map((t) => (
-                  <div key={t.id} className="group flex items-center gap-5 p-6 bg-slate-50 hover:bg-rose-50 rounded-[2rem] border border-slate-100 hover:border-rose-100 transition-all cursor-pointer shadow-sm hover:shadow-md">
-                    <div className="h-14 w-14 rounded-2xl bg-white flex items-center justify-center shadow-sm group-hover:bg-rose-500 transition-colors">
-                      <Fuel className="h-7 w-7 text-rose-500 group-hover:text-white" />
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <p className="text-sm font-black truncate text-primary uppercase tracking-tight">{t.vehicleReg}</p>
-                      <p className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">{t.pickup} → {t.drop}</p>
-                    </div>
-                    <div className="text-right">
-                      <div className="text-2xl font-black text-rose-600">+{Math.round(t.actualFuelL - t.expectedFuelL)}L</div>
-                      <div className="text-[9px] font-black text-rose-400 uppercase tracking-widest">Anomaly</div>
-                    </div>
-                  </div>
-                ))
-              )}
+            </CardContent>
+          </Card>
+
+          <Card className="border-none shadow-2xl bg-primary text-white rounded-[2.5rem] overflow-hidden relative">
+            <div className="absolute top-0 right-0 p-8 opacity-10">
+              <TrendingUp className="h-24 w-24" />
             </div>
-            <Button className="w-full mt-10 h-16 rounded-[1.5rem] bg-primary hover:bg-primary/90 font-black text-xs uppercase tracking-[0.2em] shadow-xl shadow-primary/20">Access System Logs</Button>
-          </CardContent>
-        </Card>
+            <CardContent className="p-8 space-y-4">
+              <div className="flex items-center gap-3">
+                <Box className="h-5 w-5 text-accent" />
+                <span className="text-[10px] font-black uppercase tracking-[0.3em] text-accent">System Insight</span>
+              </div>
+              <p className="text-lg font-bold leading-tight tracking-tight">Fleet utilization is at <span className="text-accent underline">88%</span> this week. Recommend re-routing 4 units for Nagpur optimization.</p>
+              <Button className="w-full bg-accent hover:bg-accent/90 text-primary font-black rounded-xl h-12 uppercase tracking-widest text-[10px]">Deploy Strategy</Button>
+            </CardContent>
+          </Card>
+        </div>
       </div>
     </div>
   );
