@@ -13,9 +13,10 @@ import {
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
-import { Search, Plus, MapPin, MoreVertical, Fuel, Clock, ArrowRight, ShieldCheck, AlertCircle } from "lucide-react";
+import { Search, Plus, Fuel, ArrowRight, AlertCircle, MapPin, Box } from "lucide-react";
 import { logiFlowApi, stateFlow } from "@/lib/logiflow-api";
 import { useToast } from "@/hooks/use-toast";
+import { Card, CardContent } from "@/components/ui/card";
 
 export default function OrdersPage() {
   const [trips, setTrips] = useState<any[]>([]);
@@ -35,13 +36,12 @@ export default function OrdersPage() {
 
   const getStatusColor = (status: string) => {
     switch (status) {
-      case "InTransit": return "bg-emerald-100 text-emerald-700 border-emerald-200";
-      case "Delayed": return "bg-rose-100 text-rose-700 border-rose-200";
-      case "Draft": return "bg-slate-100 text-slate-700 border-slate-200";
-      case "ReadyForPickup": return "bg-blue-100 text-blue-700 border-blue-200";
-      case "OutForDelivery": return "bg-amber-100 text-amber-700 border-amber-200";
-      case "Delivered": return "bg-indigo-100 text-indigo-700 border-indigo-200";
-      default: return "bg-primary/10 text-primary";
+      case "InTransit": return "bg-emerald-50 text-emerald-700 border-emerald-100";
+      case "Delayed": return "bg-rose-50 text-rose-700 border-rose-100";
+      case "Draft": return "bg-slate-50 text-slate-700 border-slate-100";
+      case "ReadyForPickup": return "bg-blue-50 text-blue-700 border-blue-100";
+      case "Delivered": return "bg-indigo-50 text-indigo-700 border-indigo-100";
+      default: return "bg-slate-50 text-slate-500 border-slate-100";
     }
   };
 
@@ -52,120 +52,119 @@ export default function OrdersPage() {
     logiFlowApi.logAudit({
       entity: "Trip",
       entityId: tripId,
-      actor: "Internal Dispatcher",
-      action: `Status Transition: ${currentStatus} → ${nextStatus}`,
-      meta: "Automated via LogiSync Console"
+      actor: "Command Hub Dispatcher",
+      action: `Status Vector Change: ${currentStatus} → ${nextStatus}`,
+      meta: "Manual override verified"
     });
 
     toast({
-      title: "Status Updated",
-      description: `Trip ${tripId} is now ${nextStatus}.`,
-    });
-  };
-
-  const createTicket = (trip: any) => {
-    logiFlowApi.createTicket({
-      tripId: trip.id,
-      vehicleId: trip.vehicleId,
-      driverId: trip.driverId,
-      type: "Breakdown",
-      priority: "High",
-      remarks: `Issue reported during trip ${trip.id} (${trip.pickup} to ${trip.drop})`
-    });
-    
-    toast({
-      title: "Maintenance Ticket Created",
-      description: `New breakdown ticket issued for ${trip.vehicleReg}.`,
+      title: "System Update Complete",
+      description: `Trip ${tripId} vector shifted to ${nextStatus}.`,
     });
   };
 
   return (
     <DashboardLayout>
-      <div className="space-y-6">
-        <div className="flex flex-col md:flex-row items-center justify-between gap-4">
-          <div className="relative w-full md:w-96">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+      <div className="space-y-6 animate-in slide-in-from-bottom duration-500">
+        <div className="flex flex-col md:flex-row items-center justify-between gap-6">
+          <div className="relative w-full md:w-[450px]">
+            <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-400" />
             <Input 
-              className="pl-10 h-12 rounded-xl border-slate-200 shadow-sm" 
-              placeholder="Search by ID, client, vehicle..." 
+              className="pl-12 h-14 rounded-2xl border-none bg-white shadow-xl focus:ring-2 focus:ring-accent transition-all text-sm font-medium" 
+              placeholder="Search assets, clients, or delivery nodes..." 
               value={search}
               onChange={(e) => setSearch(e.target.value)}
             />
           </div>
-          <div className="flex gap-2 w-full md:w-auto">
-             <Button variant="outline" className="h-12 rounded-xl" onClick={() => {
-                const csv = trips.map(t => `${t.id},${t.client},${t.status}`).join('\n');
-                navigator.clipboard.writeText(csv);
-                toast({ title: "Exported", description: "CSV copied to clipboard." });
-             }}>Export CSV</Button>
-             <Button className="bg-primary hover:bg-primary/90 h-12 rounded-xl px-8 flex-1 md:flex-none">
-              <Plus className="mr-2 h-5 w-5" /> New Dispatch
+          <div className="flex gap-3 w-full md:w-auto">
+             <Button variant="outline" className="h-14 rounded-2xl bg-white border-none shadow-xl px-8 font-bold hover:bg-slate-50">
+               Data Export
+             </Button>
+             <Button className="bg-accent hover:bg-accent/90 text-primary h-14 rounded-2xl px-10 flex-1 md:flex-none font-black shadow-xl shadow-accent/20">
+              <Plus className="mr-2 h-6 w-6" /> NEW DISPATCH
             </Button>
           </div>
         </div>
 
-        <div className="rounded-2xl border bg-white shadow-lg overflow-hidden border-slate-100">
+        <Card className="border-none shadow-2xl rounded-[2.5rem] overflow-hidden bg-white">
           <Table>
-            <TableHeader className="bg-slate-50/50 border-b">
-              <TableRow>
-                <TableHead className="font-bold text-xs uppercase tracking-wider py-4">Trip Details</TableHead>
-                <TableHead className="font-bold text-xs uppercase tracking-wider">Route</TableHead>
-                <TableHead className="font-bold text-xs uppercase tracking-wider">Status</TableHead>
-                <TableHead className="font-bold text-xs uppercase tracking-wider">Assets</TableHead>
-                <TableHead className="font-bold text-xs uppercase tracking-wider">Fuel Variance</TableHead>
-                <TableHead className="text-right font-bold text-xs uppercase tracking-wider">LogiSync Actions</TableHead>
+            <TableHeader className="bg-slate-50/50 border-b border-slate-100">
+              <TableRow className="hover:bg-transparent">
+                <TableHead className="font-black text-[10px] uppercase tracking-[0.2em] py-6 px-8 text-slate-400">Dispatch Details</TableHead>
+                <TableHead className="font-black text-[10px] uppercase tracking-[0.2em] text-slate-400">Route Vector</TableHead>
+                <TableHead className="font-black text-[10px] uppercase tracking-[0.2em] text-slate-400">Operational Status</TableHead>
+                <TableHead className="font-black text-[10px] uppercase tracking-[0.2em] text-slate-400">Assigned Assets</TableHead>
+                <TableHead className="font-black text-[10px] uppercase tracking-[0.2em] text-slate-400">Telemetry Delta</TableHead>
+                <TableHead className="text-right font-black text-[10px] uppercase tracking-[0.2em] text-slate-400 px-8">System Actions</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {filteredTrips.map((trip) => (
-                <TableRow key={trip.id} className="hover:bg-slate-50/50 transition-colors">
-                  <TableCell className="py-4">
-                    <div className="font-code font-bold text-primary">{trip.id}</div>
-                    <div className="text-xs font-medium text-muted-foreground">{trip.client}</div>
-                  </TableCell>
-                  <TableCell>
-                    <div className="flex items-center gap-2 text-xs">
-                      <div className="px-2 py-1 bg-slate-100 rounded font-bold">{trip.pickup}</div>
-                      <ArrowRight className="h-3 w-3 text-muted-foreground" />
-                      <div className="px-2 py-1 bg-accent/10 text-primary rounded font-bold">{trip.drop}</div>
+                <TableRow key={trip.id} className="hover:bg-slate-50/30 transition-colors border-slate-50">
+                  <TableCell className="py-6 px-8">
+                    <div className="flex items-center gap-4">
+                      <div className="h-12 w-12 bg-slate-100 rounded-2xl flex items-center justify-center">
+                         <Box className="h-6 w-6 text-primary opacity-40" />
+                      </div>
+                      <div className="flex flex-col">
+                        <span className="font-black text-primary tracking-tighter">{trip.id}</span>
+                        <span className="text-[10px] font-bold text-slate-400 uppercase">{trip.client}</span>
+                      </div>
                     </div>
                   </TableCell>
                   <TableCell>
-                    <Badge variant="outline" className={`px-3 py-1 font-bold ${getStatusColor(trip.status)}`}>
+                    <div className="flex items-center gap-3">
+                      <div className="flex flex-col">
+                        <span className="text-xs font-black text-slate-900 uppercase">{trip.pickup}</span>
+                        <span className="text-[10px] font-bold text-slate-400 uppercase">Origin</span>
+                      </div>
+                      <ArrowRight className="h-4 w-4 text-accent" />
+                      <div className="flex flex-col">
+                        <span className="text-xs font-black text-accent uppercase">{trip.drop}</span>
+                        <span className="text-[10px] font-bold text-slate-400 uppercase">Destination</span>
+                      </div>
+                    </div>
+                  </TableCell>
+                  <TableCell>
+                    <Badge variant="outline" className={`px-4 py-1.5 font-black text-[10px] uppercase tracking-[0.1em] rounded-full border-none shadow-sm ${getStatusColor(trip.status)}`}>
                       {trip.status}
                     </Badge>
                   </TableCell>
                   <TableCell>
-                    <div className="text-xs font-bold text-slate-900">{trip.vehicleReg}</div>
-                    <div className="text-[10px] text-muted-foreground uppercase">{trip.driverName}</div>
+                    <div className="flex flex-col">
+                      <span className="text-sm font-black text-primary tracking-tight">{trip.vehicleReg}</span>
+                      <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">{trip.driverName}</span>
+                    </div>
                   </TableCell>
                   <TableCell>
-                    <div className={`flex items-center gap-1 text-xs font-black ${trip.actualFuelL > trip.expectedFuelL + 15 ? "text-rose-600" : "text-emerald-600"}`}>
+                    <div className={`inline-flex items-center gap-2 px-3 py-1 rounded-xl text-xs font-black ${trip.actualFuelL > trip.expectedFuelL + 15 ? "bg-rose-50 text-rose-600" : "bg-emerald-50 text-emerald-600"}`}>
                       <Fuel className="h-4 w-4" />
                       {Math.round(trip.actualFuelL - trip.expectedFuelL)}L
                     </div>
                   </TableCell>
-                  <TableCell className="text-right space-x-2">
-                    {stateFlow[trip.status]?.map((next) => (
-                      <Button 
-                        key={next} 
-                        size="sm" 
-                        variant="outline" 
-                        className="h-8 rounded-lg text-[10px] font-bold uppercase tracking-tight hover:bg-primary hover:text-white"
-                        onClick={() => handleStatusChange(trip.id, trip.status, next)}
-                      >
-                        {next}
+                  <TableCell className="text-right px-8">
+                    <div className="flex justify-end gap-2">
+                      {stateFlow[trip.status]?.map((next) => (
+                        <Button 
+                          key={next} 
+                          size="sm" 
+                          variant="outline" 
+                          className="h-10 px-4 rounded-xl text-[10px] font-black uppercase tracking-widest border-slate-100 hover:bg-primary hover:text-white transition-all"
+                          onClick={() => handleStatusChange(trip.id, trip.status, next)}
+                        >
+                          {next}
+                        </Button>
+                      ))}
+                      <Button variant="ghost" size="icon" className="h-10 w-10 text-rose-500 rounded-xl hover:bg-rose-50">
+                        <AlertCircle className="h-5 w-5" />
                       </Button>
-                    ))}
-                    <Button variant="ghost" size="icon" className="h-8 w-8 text-rose-500" onClick={() => createTicket(trip)}>
-                      <AlertCircle className="h-4 w-4" />
-                    </Button>
+                    </div>
                   </TableCell>
                 </TableRow>
               ))}
             </TableBody>
           </Table>
-        </div>
+        </Card>
       </div>
     </DashboardLayout>
   );

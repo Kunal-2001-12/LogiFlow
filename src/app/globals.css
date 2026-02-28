@@ -4,51 +4,51 @@
 
 @layer base {
   :root {
-    --background: 218 85% 95%;
-    --foreground: 188 56% 10%;
+    --background: 210 40% 98%;
+    --foreground: 188 60% 5%;
     --card: 0 0% 100%;
-    --card-foreground: 188 56% 15%;
+    --card-foreground: 188 60% 10%;
     --popover: 0 0% 100%;
-    --popover-foreground: 188 56% 15%;
+    --popover-foreground: 188 60% 10%;
     --primary: 188 56% 23%;
     --primary-foreground: 0 0% 100%;
-    --secondary: 176 56% 95%;
+    --secondary: 210 40% 96%;
     --secondary-foreground: 188 56% 23%;
-    --muted: 218 20% 90%;
-    --muted-foreground: 188 20% 40%;
+    --muted: 210 40% 90%;
+    --muted-foreground: 215 16% 47%;
     --accent: 176 56% 55%;
     --accent-foreground: 188 56% 10%;
     --destructive: 0 84% 60%;
     --destructive-foreground: 0 0% 98%;
-    --border: 188 20% 85%;
-    --input: 188 20% 85%;
-    --ring: 176 56% 55%;
-    --radius: 0.75rem;
+    --border: 214 32% 91%;
+    --input: 214 32% 91%;
+    --ring: 188 56% 23%;
+    --radius: 1rem;
     --chart-1: 188 56% 23%;
     --chart-2: 176 56% 55%;
-    --chart-3: 218 85% 75%;
-    --chart-4: 188 30% 40%;
-    --chart-5: 176 30% 70%;
+    --chart-3: 199 89% 48%;
+    --chart-4: 258 90% 66%;
+    --chart-5: 27 96% 61%;
   }
   .dark {
-    --background: 188 56% 10%;
-    --foreground: 218 85% 95%;
-    --card: 188 56% 12%;
-    --card-foreground: 218 85% 95%;
-    --popover: 188 56% 12%;
-    --popover-foreground: 218 85% 95%;
+    --background: 188 60% 5%;
+    --foreground: 210 40% 98%;
+    --card: 188 60% 8%;
+    --card-foreground: 210 40% 98%;
+    --popover: 188 60% 8%;
+    --popover-foreground: 210 40% 98%;
     --primary: 176 56% 55%;
-    --primary-foreground: 188 56% 10%;
-    --secondary: 188 56% 20%;
+    --primary-foreground: 188 60% 5%;
+    --secondary: 188 60% 15%;
     --secondary-foreground: 176 56% 95%;
-    --muted: 188 30% 20%;
-    --muted-foreground: 188 20% 70%;
+    --muted: 188 30% 15%;
+    --muted-foreground: 215 20% 65%;
     --accent: 176 56% 55%;
-    --accent-foreground: 188 56% 10%;
+    --accent-foreground: 188 60% 5%;
     --destructive: 0 62% 30%;
     --destructive-foreground: 0 0% 98%;
-    --border: 188 30% 20%;
-    --input: 188 30% 20%;
+    --border: 188 30% 15%;
+    --input: 188 30% 15%;
     --ring: 176 56% 55%;
   }
 }
@@ -61,4 +61,9 @@
     @apply bg-background text-foreground;
     font-feature-settings: "rlig" 1, "calt" 1;
   }
+}
+
+.command-center-grid {
+  background-size: 40px 40px;
+  background-image: radial-gradient(circle, #e2e8f0 1px, transparent 1px);
 }
