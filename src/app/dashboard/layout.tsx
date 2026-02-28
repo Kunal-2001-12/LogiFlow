@@ -1,4 +1,3 @@
-
 import { LogiFlowSidebar } from "@/components/layout/LogiFlowSidebar";
 import { Toaster } from "@/components/ui/toaster";
 import { Badge } from "@/components/ui/badge";

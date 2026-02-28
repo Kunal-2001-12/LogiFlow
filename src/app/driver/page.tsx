@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState, useRef, useEffect } from "react";
@@ -22,6 +21,7 @@ import {
   ShieldCheck
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { cn } from "@/lib/utils";
 
 export default function DriverApp() {
   const [activeTrip, setActiveTrip] = useState({
