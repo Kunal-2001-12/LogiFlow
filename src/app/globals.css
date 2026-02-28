@@ -105,12 +105,21 @@
   @apply bg-slate-300 rounded-full hover:bg-accent transition-colors;
 }
 
-.status-ring {
-  @apply relative flex items-center justify-center rounded-full;
-  background: conic-gradient(hsla(var(--accent), 0.8) var(--progress), transparent 0);
-}
-
 .matrix-feed {
   @apply font-mono text-[10px] leading-tight opacity-80;
   mask-image: linear-gradient(to bottom, black 50%, transparent 100%);
+}
+
+.tactical-border {
+  @apply relative;
+}
+
+.tactical-border::before {
+  content: '';
+  @apply absolute top-0 left-0 w-2 h-2 border-t-2 border-l-2 border-accent;
+}
+
+.tactical-border::after {
+  content: '';
+  @apply absolute bottom-0 right-0 w-2 h-2 border-b-2 border-r-2 border-accent;
 }
