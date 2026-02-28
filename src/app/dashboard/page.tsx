@@ -11,7 +11,8 @@ import {
   Clock, 
   ChevronRight,
   ShieldCheck,
-  Zap
+  Zap,
+  ArrowUpRight
 } from "lucide-react";
 import { 
   BarChart, 
@@ -49,10 +50,10 @@ export default function Dashboard() {
   }, []);
 
   const stats = useMemo(() => [
-    { title: "Live Dispatches", value: trips.filter(t => t.status === "InTransit").length, icon: Truck, color: "text-accent", bg: "bg-accent/10" },
-    { title: "Asset Health", value: `${Math.round((vehicles.filter(v => v.status === 'Active').length / vehicles.length) * 100)}%`, icon: Zap, color: "text-amber-500", bg: "bg-amber-50" },
-    { title: "Active Tickets", value: tickets.filter(t => t.status !== "Resolved").length, icon: AlertTriangle, color: "text-rose-500", bg: "bg-rose-50" },
-    { title: "On-Time Index", value: "94.2%", icon: ShieldCheck, color: "text-emerald-500", bg: "bg-emerald-50" },
+    { title: "Live Dispatches", value: trips.filter(t => t.status === "InTransit").length, icon: Truck, color: "text-accent", bg: "bg-accent/10", trend: "+12%" },
+    { title: "Asset Health", value: `${Math.round((vehicles.filter(v => v.status === 'Active').length / vehicles.length) * 100)}%`, icon: Zap, color: "text-amber-500", bg: "bg-amber-50", trend: "Optimal" },
+    { title: "Active Tickets", value: tickets.filter(t => t.status !== "Resolved").length, icon: AlertTriangle, color: "text-rose-500", bg: "bg-rose-50", trend: "High Priority" },
+    { title: "On-Time Index", value: "94.2%", icon: ShieldCheck, color: "text-emerald-500", bg: "bg-emerald-50", trend: "+2.1%" },
   ], [trips, vehicles, tickets]);
 
   const statusData = useMemo(() => [
@@ -69,163 +70,94 @@ export default function Dashboard() {
   const COLORS = ['#1A535C', '#FF6B6B', '#4ECDC4', '#10B981'];
 
   return (
-    <div className="space-y-6 animate-in fade-in duration-700">
+    <div className="space-y-8 animate-in fade-in duration-1000 command-center-grid p-1">
       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
         {stats.map((stat) => (
-          <Card key={stat.title} className="border-none shadow-xl overflow-hidden bg-white hover:ring-2 hover:ring-accent/20 transition-all duration-300">
-            <CardContent className="p-6">
-              <div className="flex items-center justify-between mb-4">
-                <div className={`p-3 rounded-2xl ${stat.bg}`}>
-                  <stat.icon className={`h-6 w-6 ${stat.color}`} />
+          <Card key={stat.title} className="border-none shadow-2xl overflow-hidden glass-card hover:ring-2 hover:ring-accent/40 transition-all duration-500 group">
+            <CardContent className="p-8">
+              <div className="flex items-center justify-between mb-6">
+                <div className={`p-4 rounded-[1.5rem] ${stat.bg} group-hover:scale-110 transition-transform`}>
+                  <stat.icon className={`h-7 w-7 ${stat.color}`} />
                 </div>
-                <Badge variant="secondary" className="bg-slate-100 text-slate-500 font-bold">LIVE</Badge>
+                <div className="text-right">
+                  <Badge variant="secondary" className="bg-slate-100 text-slate-500 font-black text-[10px] uppercase tracking-widest px-3 py-1">LIVE</Badge>
+                  <div className="text-[10px] font-black text-accent mt-1 flex items-center gap-1 justify-end">
+                    <ArrowUpRight className="h-3 w-3" /> {stat.trend}
+                  </div>
+                </div>
               </div>
-              <div className="text-4xl font-black text-primary tracking-tighter">{stat.value}</div>
-              <p className="text-xs font-bold uppercase tracking-widest text-muted-foreground mt-2">{stat.title}</p>
+              <div className="text-5xl font-black text-primary tracking-tighter mb-2 text-glow">{stat.value}</div>
+              <p className="text-[10px] font-black uppercase tracking-[0.3em] text-muted-foreground">{stat.title}</p>
             </CardContent>
           </Card>
         ))}
       </div>
 
-      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-7">
-        <Card className="col-span-4 border-none shadow-xl bg-white rounded-3xl overflow-hidden">
-          <CardHeader className="flex flex-row items-center justify-between border-b border-slate-50 pb-6">
-            <CardTitle className="text-xl font-black flex items-center gap-3 tracking-tight">
-              <Activity className="h-6 w-6 text-accent" />
+      <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-7">
+        <Card className="col-span-4 border-none shadow-3xl glass-card rounded-[3rem] overflow-hidden relative group">
+          <div className="scanline" />
+          <CardHeader className="flex flex-row items-center justify-between border-b border-slate-100 p-10 pb-8">
+            <CardTitle className="text-2xl font-black flex items-center gap-4 tracking-tighter">
+              <div className="p-3 bg-accent rounded-2xl glow-accent">
+                <Activity className="h-7 w-7 text-primary" />
+              </div>
               Operational Flow Velocity
             </CardTitle>
-            <Button variant="ghost" size="sm" className="font-bold text-accent">Real-time <ChevronRight className="ml-1 h-4 w-4" /></Button>
+            <Button variant="ghost" size="sm" className="font-black text-xs uppercase tracking-widest text-accent hover:bg-accent/10">Full Telemetry <ChevronRight className="ml-2 h-4 w-4" /></Button>
           </CardHeader>
-          <CardContent className="h-[350px] p-6">
+          <CardContent className="h-[400px] p-10">
             <ResponsiveContainer width="100%" height="100%">
               <AreaChart data={statusData}>
                 <defs>
                   <linearGradient id="colorValue" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#4ECDC4" stopOpacity={0.3}/>
+                    <stop offset="5%" stopColor="#4ECDC4" stopOpacity={0.4}/>
                     <stop offset="95%" stopColor="#4ECDC4" stopOpacity={0}/>
                   </linearGradient>
                 </defs>
                 <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
-                <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fontSize: 12, fontWeight: 700 }} />
-                <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 12, fontWeight: 700 }} />
+                <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fontSize: 10, fontWeight: 900, textTransform: 'uppercase', letterSpacing: '0.1em' }} />
+                <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 10, fontWeight: 900 }} />
                 <Tooltip 
-                  contentStyle={{ borderRadius: '24px', border: 'none', boxShadow: '0 20px 25px -5px rgba(0,0,0,0.1)' }}
+                  contentStyle={{ borderRadius: '2rem', border: 'none', boxShadow: '0 32px 64px -12px rgba(0,0,0,0.12)', background: 'rgba(26, 83, 92, 0.95)', color: 'white' }}
                 />
-                <Area type="monotone" dataKey="value" stroke="#4ECDC4" strokeWidth={4} fillOpacity={1} fill="url(#colorValue)" />
+                <Area type="monotone" dataKey="value" stroke="#4ECDC4" strokeWidth={6} fillOpacity={1} fill="url(#colorValue)" />
               </AreaChart>
             </ResponsiveContainer>
           </CardContent>
         </Card>
 
-        <Card className="col-span-3 border-none shadow-xl bg-white rounded-3xl overflow-hidden">
-          <CardHeader className="pb-4">
-            <CardTitle className="text-xl font-black flex items-center gap-3 tracking-tight text-rose-600">
-              <Fuel className="h-6 w-6" />
+        <Card className="col-span-3 border-none shadow-3xl glass-card rounded-[3rem] overflow-hidden">
+          <CardHeader className="p-10 pb-6">
+            <CardTitle className="text-2xl font-black flex items-center gap-4 tracking-tighter text-rose-600">
+              <div className="p-3 bg-rose-50 rounded-2xl">
+                <Fuel className="h-7 w-7" />
+              </div>
               Critical Variances
             </CardTitle>
           </CardHeader>
-          <CardContent className="p-6">
-            <div className="space-y-4">
+          <CardContent className="p-10 pt-4">
+            <div className="space-y-5">
               {fuelAnomalies.length === 0 ? (
-                <div className="text-center py-20 text-muted-foreground italic text-sm">No critical deviations detected.</div>
+                <div className="text-center py-24 text-muted-foreground italic text-sm font-bold uppercase tracking-widest opacity-40">No critical deviations detected.</div>
               ) : (
                 fuelAnomalies.map((t) => (
-                  <div key={t.id} className="group flex items-center gap-4 p-4 bg-slate-50 hover:bg-rose-50 rounded-2xl border border-slate-100 hover:border-rose-100 transition-all cursor-pointer">
-                    <div className="h-12 w-12 rounded-xl bg-white flex items-center justify-center shadow-sm group-hover:bg-rose-500 transition-colors">
-                      <Fuel className="h-6 w-6 text-rose-500 group-hover:text-white" />
+                  <div key={t.id} className="group flex items-center gap-5 p-6 bg-slate-50 hover:bg-rose-50 rounded-[2rem] border border-slate-100 hover:border-rose-100 transition-all cursor-pointer shadow-sm hover:shadow-md">
+                    <div className="h-14 w-14 rounded-2xl bg-white flex items-center justify-center shadow-sm group-hover:bg-rose-500 transition-colors">
+                      <Fuel className="h-7 w-7 text-rose-500 group-hover:text-white" />
                     </div>
                     <div className="flex-1 min-w-0">
-                      <p className="text-sm font-black truncate text-primary uppercase">{t.vehicleReg}</p>
-                      <p className="text-xs font-bold text-muted-foreground">{t.pickup} → {t.drop}</p>
+                      <p className="text-sm font-black truncate text-primary uppercase tracking-tight">{t.vehicleReg}</p>
+                      <p className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">{t.pickup} → {t.drop}</p>
                     </div>
                     <div className="text-right">
-                      <div className="text-lg font-black text-rose-600">+{Math.round(t.actualFuelL - t.expectedFuelL)}L</div>
-                      <div className="text-[10px] font-bold text-rose-400 uppercase">Excessive</div>
+                      <div className="text-2xl font-black text-rose-600">+{Math.round(t.actualFuelL - t.expectedFuelL)}L</div>
+                      <div className="text-[9px] font-black text-rose-400 uppercase tracking-widest">Anomaly</div>
                     </div>
                   </div>
                 ))
               )}
             </div>
-            <Button className="w-full mt-6 h-12 rounded-2xl bg-primary hover:bg-primary/90 font-bold">View System Logs</Button>
-          </CardContent>
-        </Card>
-      </div>
-
-      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-2">
-        <Card className="border-none shadow-xl bg-white rounded-3xl">
-          <CardHeader>
-            <CardTitle className="text-xl font-black tracking-tight">Fleet Utilization Mix</CardTitle>
-          </CardHeader>
-          <CardContent className="h-[300px] flex items-center justify-center">
-            <ResponsiveContainer width="100%" height="100%">
-              <PieChart>
-                <Pie
-                  data={statusData}
-                  cx="50%"
-                  cy="50%"
-                  innerRadius={80}
-                  outerRadius={110}
-                  paddingAngle={8}
-                  dataKey="value"
-                >
-                  {statusData.map((entry, index) => (
-                    <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
-                  ))}
-                </Pie>
-                <Tooltip />
-              </PieChart>
-            </ResponsiveContainer>
-            <div className="absolute flex flex-col items-center">
-              <span className="text-3xl font-black text-primary">{trips.length}</span>
-              <span className="text-[10px] font-bold uppercase text-muted-foreground">Total Assets</span>
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card className="border-none shadow-xl bg-primary text-white rounded-3xl relative overflow-hidden">
-          <div className="absolute top-0 right-0 p-8 opacity-10">
-             <Activity className="h-48 w-48" />
-          </div>
-          <CardHeader>
-            <CardTitle className="text-xl font-black tracking-tight">System Compliance Score</CardTitle>
-          </CardHeader>
-          <CardContent className="relative z-10">
-            <div className="space-y-8">
-              <div className="flex justify-between items-end">
-                <div>
-                  <span className="text-6xl font-black text-accent tracking-tighter">98.4</span>
-                  <span className="text-xl font-bold opacity-60 ml-1">/ 100</span>
-                </div>
-                <div className="text-right">
-                   <p className="text-xs font-bold uppercase opacity-60">Verified Status</p>
-                   <p className="text-sm font-black text-accent">EXCELLENT</p>
-                </div>
-              </div>
-              
-              <div className="space-y-3">
-                <div className="flex justify-between text-xs font-bold uppercase tracking-widest opacity-80">
-                  <span>Fleet Availability</span>
-                  <span>{Math.round((vehicles.filter(v => v.status === 'Active').length / vehicles.length) * 100)}%</span>
-                </div>
-                <div className="h-4 w-full bg-white/10 rounded-full overflow-hidden p-1">
-                  <div 
-                    className="h-full bg-accent rounded-full transition-all duration-1000 shadow-[0_0_15px_rgba(78,205,196,0.5)]" 
-                    style={{ width: `${(vehicles.filter(v => v.status === 'Active').length / vehicles.length) * 100}%` }} 
-                  />
-                </div>
-              </div>
-
-              <div className="grid grid-cols-2 gap-4">
-                <div className="bg-white/5 p-4 rounded-2xl border border-white/10 backdrop-blur-sm">
-                  <p className="text-[10px] opacity-60 font-black uppercase mb-1">Maintenance Queue</p>
-                  <p className="text-2xl font-black">{vehicles.filter(v => v.status === 'Maintenance').length}</p>
-                </div>
-                <div className="bg-white/5 p-4 rounded-2xl border border-white/10 backdrop-blur-sm">
-                  <p className="text-[10px] opacity-60 font-black uppercase mb-1">Idle Capacity</p>
-                  <p className="text-2xl font-black">{vehicles.filter(v => v.status === 'Idle').length}</p>
-                </div>
-              </div>
-            </div>
+            <Button className="w-full mt-10 h-16 rounded-[1.5rem] bg-primary hover:bg-primary/90 font-black text-xs uppercase tracking-[0.2em] shadow-xl shadow-primary/20">Access System Logs</Button>
           </CardContent>
         </Card>
       </div>
