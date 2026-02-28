@@ -1,3 +1,4 @@
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -23,7 +24,7 @@
     --border: 214 32% 91%;
     --input: 214 32% 91%;
     --ring: 188 56% 23%;
-    --radius: 1.25rem;
+    --radius: 1.5rem;
   }
   .dark {
     --background: 188 60% 5%;
@@ -59,34 +60,51 @@
 }
 
 .command-center-grid {
-  background-size: 40px 40px;
-  background-image: radial-gradient(circle, #cbd5e1 1px, transparent 1px);
+  background-size: 60px 60px;
+  background-image: linear-gradient(to right, rgba(78, 205, 196, 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(78, 205, 196, 0.05) 1px, transparent 1px);
 }
 
 .glass-card {
-  @apply bg-white/70 backdrop-blur-md border border-white/20 shadow-xl;
+  @apply bg-white/80 backdrop-blur-xl border border-white/40 shadow-[0_32px_64px_-12px_rgba(0,0,0,0.1)];
 }
 
 .glow-accent {
-  box-shadow: 0 0 20px -5px hsl(var(--accent));
+  box-shadow: 0 0 30px -5px hsla(var(--accent), 0.5);
 }
 
 .scanline {
   width: 100%;
-  height: 2px;
+  height: 4px;
   z-index: 10;
-  background: linear-gradient(to bottom, rgba(78, 205, 196, 0) 0%, rgba(78, 205, 196, 0.5) 50%, rgba(78, 205, 196, 0) 100%);
-  opacity: 0.1;
+  background: linear-gradient(to bottom, rgba(78, 205, 196, 0) 0%, rgba(78, 205, 196, 0.8) 50%, rgba(78, 205, 196, 0) 100%);
+  opacity: 0.2;
   position: absolute;
-  bottom: 100%;
-  animation: scanline 8s linear infinite;
+  top: 0;
+  animation: scanline 12s linear infinite;
 }
 
 @keyframes scanline {
-  0% { bottom: 100%; }
-  100% { bottom: 0%; }
+  0% { top: 0%; }
+  100% { top: 100%; }
 }
 
 .text-glow {
-  text-shadow: 0 0 10px hsla(var(--accent), 0.5);
+  text-shadow: 0 0 15px hsla(var(--accent), 0.6);
+}
+
+.custom-scrollbar::-webkit-scrollbar {
+  width: 6px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-track {
+  @apply bg-transparent;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  @apply bg-slate-200 rounded-full hover:bg-slate-300 transition-colors;
+}
+
+.animate-pulse-slow {
+  animation: pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite;
 }

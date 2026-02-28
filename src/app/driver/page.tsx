@@ -16,7 +16,10 @@ import {
   Menu,
   ChevronLeft,
   X,
-  RefreshCw
+  RefreshCw,
+  Clock,
+  ArrowRight,
+  ShieldCheck
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
@@ -26,8 +29,15 @@ export default function DriverApp() {
     origin: "Denver Hub",
     destination: "Vail Distribution",
     cargo: "Frozen Goods",
-    eta: "1h 45m"
+    eta: "1h 45m",
+    distance: "124 km"
   });
+
+  const [navigationSteps] = useState([
+    { id: 1, action: "Head North on I-25", dist: "45km", status: "Done" },
+    { id: 2, action: "Merge onto I-70 West", dist: "68km", status: "Next" },
+    { id: 3, action: "Exit 176 for Vail", dist: "11km", status: "Wait" },
+  ]);
 
   const [cameraMode, setCameraMode] = useState(false);
   const [hasCameraPermission, setHasCameraPermission] = useState<boolean | null>(null);
@@ -73,23 +83,25 @@ export default function DriverApp() {
         setCapturedImage(canvas.toDataURL('image/jpeg'));
         stopCamera();
         toast({
-          title: "Photo Captured",
-          description: "ePOD photo ready for submission.",
+          title: "Proof Uploaded",
+          description: "ePOD captured and encrypted.",
         });
       }
     }
   };
 
   return (
-    <div className="min-h-screen bg-background flex justify-center py-4 md:py-10">
-      {/* Mock Mobile Viewport */}
-      <div className="w-full max-w-[400px] h-[800px] bg-white rounded-[40px] border-[8px] border-primary shadow-2xl flex flex-col overflow-hidden relative">
+    <div className="min-h-screen bg-[#F0F2F5] flex justify-center py-4 md:py-12 px-4">
+      <div className="w-full max-w-[420px] h-[850px] bg-white rounded-[3.5rem] border-[12px] border-slate-900 shadow-[0_50px_100px_-20px_rgba(0,0,0,0.3)] flex flex-col overflow-hidden relative">
         
         {cameraMode ? (
           <div className="flex-1 bg-black flex flex-col">
-            <div className="p-6 flex justify-between items-center bg-black/50 absolute top-0 w-full z-10 text-white">
-              <span className="font-bold">Capture ePOD</span>
-              <button onClick={stopCamera}><X className="h-6 w-6" /></button>
+            <div className="p-8 flex justify-between items-center bg-gradient-to-b from-black/80 to-transparent absolute top-0 w-full z-10 text-white">
+              <div className="flex flex-col">
+                <span className="text-[10px] font-black uppercase tracking-[0.2em] text-accent">Proof Capture</span>
+                <span className="text-sm font-bold">Trip ID: {activeTrip.id}</span>
+              </div>
+              <button onClick={stopCamera} className="p-3 bg-white/10 rounded-2xl backdrop-blur-md"><X className="h-6 w-6" /></button>
             </div>
             
             <video 
@@ -98,128 +110,126 @@ export default function DriverApp() {
               autoPlay 
               muted 
               playsInline 
-              data-ai-hint="proof delivery"
+              data-ai-hint="delivery proof"
             />
             
-            {hasCameraPermission === false && (
-              <div className="absolute inset-0 flex items-center justify-center p-6 bg-black/80">
-                <Alert variant="destructive">
-                  <AlertCircle className="h-4 w-4" />
-                  <AlertTitle>Camera Access Required</AlertTitle>
-                  <AlertDescription>
-                    Please allow camera access in your browser to take proof of delivery photos.
-                  </AlertDescription>
-                </Alert>
-              </div>
-            )}
-            
-            <div className="absolute bottom-10 left-1/2 -translate-x-1/2 flex gap-8 items-center">
+            <div className="absolute bottom-12 left-0 w-full flex flex-col items-center gap-8">
+               <p className="text-white/60 text-[10px] font-black uppercase tracking-widest">Hold steady for capture</p>
                <button 
-                  className="h-20 w-20 rounded-full border-4 border-white flex items-center justify-center bg-white/20 active:scale-95 transition-transform"
+                  className="h-24 w-24 rounded-full border-4 border-white flex items-center justify-center bg-white/20 active:scale-90 transition-transform shadow-2xl"
                   onClick={capturePhoto}
                >
-                  <div className="h-14 w-14 rounded-full bg-white" />
+                  <div className="h-16 w-16 rounded-full bg-white" />
                </button>
             </div>
           </div>
         ) : (
           <>
-            <div className="bg-primary p-6 text-white pt-10">
-              <div className="flex justify-between items-center mb-6">
-                <Menu className="h-6 w-6" />
-                <h2 className="font-headline font-bold">Driver Console</h2>
-                <div className="h-8 w-8 rounded-full bg-accent" />
-              </div>
-              <div className="bg-white/10 rounded-2xl p-4">
-                <div className="flex justify-between items-start mb-2">
-                  <span className="text-xs font-bold text-white/60 uppercase">Current Trip</span>
-                  <Badge className="bg-accent text-primary text-[10px]">Active</Badge>
+            <div className="bg-slate-900 p-8 text-white pt-14 rounded-b-[3rem]">
+              <div className="flex justify-between items-center mb-8">
+                <div className="h-10 w-10 bg-white/10 rounded-2xl flex items-center justify-center">
+                   <Menu className="h-5 w-5" />
                 </div>
-                <p className="text-lg font-bold">{activeTrip.id}</p>
-                <p className="text-xs text-white/60">{activeTrip.cargo}</p>
+                <h2 className="font-black text-sm uppercase tracking-[0.2em]">Console</h2>
+                <div className="h-10 w-10 rounded-2xl bg-accent flex items-center justify-center shadow-[0_0_15px_rgba(78,205,196,0.5)]">
+                  <ShieldCheck className="h-5 w-5 text-primary" />
+                </div>
+              </div>
+              <div className="bg-white/5 rounded-3xl p-6 border border-white/10 backdrop-blur-sm">
+                <div className="flex justify-between items-start mb-4">
+                  <div>
+                    <span className="text-[9px] font-black text-accent uppercase tracking-[0.3em]">Current Dispatch</span>
+                    <p className="text-2xl font-black tracking-tighter mt-1">{activeTrip.id}</p>
+                  </div>
+                  <Badge className="bg-emerald-500 text-white text-[9px] font-black px-3 py-1 uppercase tracking-widest border-none">Active</Badge>
+                </div>
+                <div className="flex items-center gap-6 text-[10px] font-black text-white/50 uppercase tracking-widest">
+                   <span className="flex items-center gap-2"><Clock className="h-3 w-3 text-accent" /> {activeTrip.eta}</span>
+                   <span className="flex items-center gap-2"><MapPin className="h-3 w-3 text-accent" /> {activeTrip.distance}</span>
+                </div>
               </div>
             </div>
 
-            <div className="flex-1 overflow-y-auto p-4 space-y-4">
-              <Card className="border-none shadow-sm bg-secondary/30">
-                <CardContent className="p-4 flex gap-4">
-                  <div className="flex flex-col items-center gap-1">
-                    <MapPin className="h-5 w-5 text-primary" />
-                    <div className="w-px h-10 bg-border border-dashed" />
-                    <MapPin className="h-5 w-5 text-accent" />
-                  </div>
-                  <div className="flex-1 space-y-8">
-                    <div>
-                      <p className="text-xs text-muted-foreground">Pickup</p>
-                      <p className="text-sm font-bold">{activeTrip.origin}</p>
+            <div className="flex-1 overflow-y-auto p-6 space-y-6 custom-scrollbar pb-24">
+              <Card className="border-none shadow-sm bg-slate-50 rounded-[2rem]">
+                <CardContent className="p-6">
+                  <div className="flex gap-4">
+                    <div className="flex flex-col items-center gap-1">
+                      <div className="h-4 w-4 rounded-full bg-primary ring-4 ring-primary/20" />
+                      <div className="w-px h-16 border-l-2 border-dashed border-slate-300" />
+                      <div className="h-4 w-4 rounded-full bg-accent ring-4 ring-accent/20" />
                     </div>
-                    <div>
-                      <p className="text-xs text-muted-foreground">Dropoff</p>
-                      <p className="text-sm font-bold">{activeTrip.destination}</p>
+                    <div className="flex-1 space-y-8">
+                      <div>
+                        <p className="text-[9px] font-black text-muted-foreground uppercase tracking-widest mb-1">Pickup Hub</p>
+                        <p className="text-sm font-black text-primary">{activeTrip.origin}</p>
+                      </div>
+                      <div>
+                        <p className="text-[9px] font-black text-muted-foreground uppercase tracking-widest mb-1">Delivery Destination</p>
+                        <p className="text-sm font-black text-primary">{activeTrip.destination}</p>
+                      </div>
                     </div>
                   </div>
                 </CardContent>
               </Card>
 
-              <div className="grid grid-cols-2 gap-3">
-                <Button variant="outline" className="h-20 flex-col gap-2 rounded-2xl">
-                  <Navigation className="h-6 w-6 text-primary" />
-                  <span className="text-xs font-bold">Navigate</span>
-                </Button>
-                <Button variant="outline" className="h-20 flex-col gap-2 rounded-2xl">
-                  <AlertCircle className="h-6 w-6 text-destructive" />
-                  <span className="text-xs font-bold">Report Issue</span>
-                </Button>
+              <div className="space-y-4">
+                <p className="text-[10px] font-black text-muted-foreground uppercase tracking-[0.2em] ml-2">Navigation Vector</p>
+                <div className="space-y-3">
+                  {navigationSteps.map(step => (
+                    <div key={step.id} className={cn(
+                      "flex items-center justify-between p-4 rounded-2xl border transition-all",
+                      step.status === 'Next' ? "bg-accent/10 border-accent/20 scale-[1.02]" : "bg-white border-slate-100 opacity-60"
+                    )}>
+                      <div className="flex items-center gap-4">
+                        <div className={cn(
+                          "h-8 w-8 rounded-xl flex items-center justify-center font-black text-xs",
+                          step.status === 'Next' ? "bg-accent text-primary" : "bg-slate-100 text-slate-400"
+                        )}>
+                          {step.id}
+                        </div>
+                        <div className="flex flex-col">
+                          <span className="text-xs font-black text-primary">{step.action}</span>
+                          <span className="text-[9px] font-bold text-slate-400 uppercase">{step.dist} remaining</span>
+                        </div>
+                      </div>
+                      {step.status === 'Done' && <CheckCircle className="h-4 w-4 text-emerald-500" />}
+                      {step.status === 'Next' && <ArrowRight className="h-4 w-4 text-accent animate-pulse" />}
+                    </div>
+                  ))}
+                </div>
               </div>
 
               {capturedImage && (
-                <Card className="border-none shadow-md overflow-hidden bg-emerald-50 border border-emerald-100">
+                <Card className="border-none shadow-xl overflow-hidden rounded-[2rem] bg-emerald-50 border border-emerald-100 animate-in zoom-in duration-500">
                   <div className="relative aspect-video">
                     <img src={capturedImage} alt="POD Capture" className="object-cover w-full h-full" />
-                    <div className="absolute top-2 right-2">
-                      <Badge className="bg-emerald-500">ePOD ATTACHED</Badge>
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent" />
+                    <div className="absolute bottom-4 left-4">
+                      <Badge className="bg-emerald-500 text-[9px] font-black px-3 py-1 uppercase tracking-widest">ePOD SECURED</Badge>
                     </div>
                   </div>
-                  <CardContent className="p-3 flex justify-between items-center">
-                    <span className="text-[10px] font-bold text-emerald-800">Captured at {new Date().toLocaleTimeString()}</span>
-                    <Button variant="ghost" size="sm" onClick={() => setCapturedImage(null)} className="text-emerald-700 h-6">Retake</Button>
-                  </CardContent>
                 </Card>
               )}
 
-              <Card className="border-none shadow-sm">
-                <CardHeader className="p-4 pb-2">
-                  <CardTitle className="text-sm">Delivery Requirements</CardTitle>
-                </CardHeader>
-                <CardContent className="p-4 pt-0 space-y-3">
-                  <div className="flex items-center gap-3">
-                    <CheckCircle className="h-4 w-4 text-accent" />
-                    <span className="text-xs">Temperature check required</span>
-                  </div>
-                  <div className="flex items-center gap-3">
-                    <CheckCircle className={`h-4 w-4 ${capturedImage ? 'text-accent' : 'text-muted'}`} />
-                    <span className="text-xs">Photo of dock entrance</span>
-                  </div>
-                  <div className="flex items-center gap-3">
-                    <div className="h-4 w-4 rounded-full border border-muted" />
-                    <span className="text-xs">Customer signature on app</span>
-                  </div>
-                </CardContent>
-              </Card>
-
               <Button 
-                className={`w-full py-8 rounded-2xl text-lg font-headline font-bold transition-all ${capturedImage ? 'bg-emerald-600 hover:bg-emerald-700' : 'bg-primary'}`}
-                onClick={capturedImage ? () => toast({ title: "Delivery Submitted", description: "All POD documents uploaded successfully." }) : startCamera}
+                className={cn(
+                  "w-full h-20 rounded-3xl text-sm font-black uppercase tracking-[0.2em] transition-all shadow-2xl",
+                  capturedImage ? "bg-emerald-600 hover:bg-emerald-700 shadow-emerald-200" : "bg-slate-900 hover:bg-slate-800 shadow-slate-200"
+                )}
+                onClick={capturedImage ? () => toast({ title: "Dispatch Closed", description: "All telemetry logs synced." }) : startCamera}
               >
-                {capturedImage ? <CheckCircle className="mr-2 h-6 w-6" /> : <Camera className="mr-2 h-6 w-6" />}
-                {capturedImage ? 'SUBMIT DELIVERY' : 'UPLOAD POD'}
+                {capturedImage ? <ShieldCheck className="mr-3 h-6 w-6" /> : <Camera className="mr-3 h-6 w-6 text-accent" />}
+                {capturedImage ? 'Finalize Delivery' : 'Capture Proof'}
               </Button>
             </div>
 
-            <div className="p-6 border-t flex justify-around">
-              <Navigation className="h-6 w-6 text-primary" />
-              <Package className="h-6 w-6 text-muted-foreground" />
-              <CheckCircle className="h-6 w-6 text-muted-foreground" />
+            <div className="p-8 border-t border-slate-100 bg-white flex justify-around items-center">
+              <Navigation className="h-6 w-6 text-accent" />
+              <div className="h-1 w-8 bg-slate-100 rounded-full" />
+              <Package className="h-6 w-6 text-slate-300" />
+              <div className="h-1 w-8 bg-slate-100 rounded-full" />
+              <CheckCircle className="h-6 w-6 text-slate-300" />
             </div>
           </>
         )}
