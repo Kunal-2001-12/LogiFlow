@@ -1,3 +1,4 @@
+
 'use client';
 
 /**
@@ -96,12 +97,25 @@ export function genTrip(i: number, vehicles: any[], drivers: any[]) {
   };
 }
 
+export function genInventory(i: number) {
+  return {
+    id: `INV-${500 + i}`,
+    sku: `SKU-${1000 + i}`,
+    name: pick(MATERIALS),
+    quantity: randInt(100, 5000),
+    unit: pick(["MT", "Kg", "Units", "Barrels"]),
+    warehouse: pick(["Central Nagpur", "West Mumbai", "South Pune", "East Raipur"]),
+    status: pick(["In Stock", "In Stock", "Low Stock", "Out of Stock"])
+  };
+}
+
 export const logiFlowApi = {
   getTrips: () => safeJsonParse(localStorage.getItem("trips"), []),
   getVehicles: () => safeJsonParse(localStorage.getItem("vehicles"), []),
   getDrivers: () => safeJsonParse(localStorage.getItem("drivers"), []),
   getTickets: () => safeJsonParse(localStorage.getItem("tickets"), []),
   getAudit: () => safeJsonParse(localStorage.getItem("audit"), []),
+  getInventory: () => safeJsonParse(localStorage.getItem("inventory"), []),
   
   updateTrip: (id: string, patch: any) => {
     const trips = safeJsonParse(localStorage.getItem("trips"), []);
@@ -131,9 +145,11 @@ export const logiFlowApi = {
       const v = Array.from({ length: 25 }).map((_, i) => genVehicle(i));
       const d = Array.from({ length: 20 }).map((_, i) => genDriver(i));
       const t = Array.from({ length: 40 }).map((_, i) => genTrip(i, v, d));
+      const inv = Array.from({ length: 15 }).map((_, i) => genInventory(i));
       localStorage.setItem("vehicles", JSON.stringify(v));
       localStorage.setItem("drivers", JSON.stringify(d));
       localStorage.setItem("trips", JSON.stringify(t));
+      localStorage.setItem("inventory", JSON.stringify(inv));
       localStorage.setItem("audit", JSON.stringify([]));
       localStorage.setItem("tickets", JSON.stringify([]));
     }

@@ -15,7 +15,8 @@ import {
   Activity,
   History,
   ShieldCheck,
-  Fuel
+  Fuel,
+  Warehouse
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -23,6 +24,7 @@ const menuItems = [
   { name: "Dashboard", icon: LayoutDashboard, href: "/dashboard" },
   { name: "Trips & Orders", icon: Package, href: "/orders" },
   { name: "Fleet Live", icon: MapPin, href: "/fleet" },
+  { name: "Inventory", icon: Warehouse, href: "/inventory" },
   { name: "Fuel Analytics", icon: Fuel, href: "/fuel" },
   { name: "Maintenance", icon: Wrench, href: "/maintenance" },
   { name: "Reports", icon: FileText, href: "/reports" },
