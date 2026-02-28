@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useMemo } from "react";
 import DashboardLayout from "../dashboard/layout";
 import { 
   Table, 
@@ -23,7 +23,10 @@ import {
   Box, 
   Sparkles,
   Loader2,
-  CheckCircle2
+  CheckCircle2,
+  Filter,
+  MoreVertical,
+  Download
 } from "lucide-react";
 import { logiFlowApi, stateFlow } from "@/lib/logiflow-api";
 import { useToast } from "@/hooks/use-toast";
@@ -44,11 +47,12 @@ export default function OrdersPage() {
     setTrips(logiFlowApi.getTrips());
   }, []);
 
-  const filteredTrips = trips.filter(t => 
-    [t.id, t.client, t.vehicleReg, t.pickup, t.drop].some(v => 
-      v?.toLowerCase().includes(search.toLowerCase())
-    )
-  );
+  const filteredTrips = useMemo(() => 
+    trips.filter(t => 
+      [t.id, t.client, t.vehicleReg, t.pickup, t.drop].some(v => 
+        v?.toLowerCase().includes(search.toLowerCase())
+      )
+    ), [trips, search]);
 
   const handleSmartDispatch = async () => {
     setAiLoading(true);
@@ -78,17 +82,6 @@ export default function OrdersPage() {
     }
   };
 
-  const getStatusColor = (status: string) => {
-    switch (status) {
-      case "InTransit": return "bg-emerald-50 text-emerald-700 border-emerald-100";
-      case "Delayed": return "bg-rose-50 text-rose-700 border-rose-100";
-      case "Draft": return "bg-slate-50 text-slate-700 border-slate-100";
-      case "ReadyForPickup": return "bg-blue-50 text-blue-700 border-blue-100";
-      case "Delivered": return "bg-indigo-50 text-indigo-700 border-indigo-100";
-      default: return "bg-slate-50 text-slate-500 border-slate-100";
-    }
-  };
-
   const handleStatusChange = (tripId: string, currentStatus: string, nextStatus: string) => {
     const updated = logiFlowApi.updateTrip(tripId, { status: nextStatus });
     setTrips(updated);
@@ -97,188 +90,195 @@ export default function OrdersPage() {
       entity: "Trip",
       entityId: tripId,
       actor: "Command Hub Dispatcher",
-      action: `Status Vector Change: ${currentStatus} → ${nextStatus}`,
+      action: `Status Shift: ${currentStatus} → ${nextStatus}`,
       meta: "Manual override verified"
     });
 
     toast({
-      title: "System Update Complete",
-      description: `Trip ${tripId} vector shifted to ${nextStatus}.`,
+      title: "Operation Synced",
+      description: `Trip ${tripId} status moved to ${nextStatus}.`,
     });
   };
 
   return (
-    <DashboardLayout>
-      <div className="space-y-8 animate-in slide-in-from-bottom duration-700">
-        <div className="flex flex-col md:flex-row items-center justify-between gap-6">
-          <div className="relative w-full md:w-[450px]">
-            <Search className="absolute left-5 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-400" />
+    <div className="space-y-8 animate-in fade-in duration-700">
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
+        <div className="space-y-1">
+          <Badge variant="outline" className="bg-indigo-50 text-primary border-indigo-100 font-bold px-3 py-1 mb-2">
+            Operations Center
+          </Badge>
+          <h1 className="text-4xl font-black text-slate-900 tracking-tight">Active Dispatches</h1>
+          <p className="text-slate-500 font-medium">Managing {filteredTrips.length} real-time logistics vectors</p>
+        </div>
+        <div className="flex items-center gap-3">
+           <Button 
+              variant="outline" 
+              className="h-12 rounded-xl px-6 font-bold flex items-center gap-2 hover:bg-white hover:shadow-md transition-all"
+              onClick={handleSmartDispatch}
+              disabled={aiLoading}
+            >
+              {aiLoading ? <Loader2 className="h-4 w-4 animate-spin text-primary" /> : <Sparkles className="h-4 w-4 text-primary" />}
+              Smart Suggest
+           </Button>
+           <Button className="bg-primary hover:bg-primary/90 text-white h-12 rounded-xl px-8 font-bold shadow-lg shadow-primary/20 flex items-center gap-2">
+            <Plus className="h-5 w-5" /> New Order
+          </Button>
+        </div>
+      </div>
+
+      <Card className="border-none shadow-xl shadow-slate-200/50 rounded-[2rem] bg-white overflow-hidden">
+        <div className="p-8 border-b border-slate-50 flex flex-col md:flex-row md:items-center justify-between gap-6">
+          <div className="relative w-full md:w-96">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
             <Input 
-              className="pl-14 h-16 rounded-3xl border-none glass-card focus:ring-2 focus:ring-accent transition-all text-sm font-bold placeholder:text-slate-400" 
-              placeholder="Search assets, clients, or delivery nodes..." 
+              className="pl-10 h-11 bg-slate-50 border-none rounded-xl focus-visible:ring-primary/20" 
+              placeholder="Filter by ID, client or asset..." 
               value={search}
               onChange={(e) => setSearch(e.target.value)}
             />
           </div>
-          <div className="flex gap-4 w-full md:w-auto">
-             <Button 
-                variant="outline" 
-                className="h-16 rounded-3xl bg-white border-slate-200 shadow-lg px-8 font-black text-xs uppercase tracking-widest hover:bg-slate-50 flex items-center gap-2"
-                onClick={handleSmartDispatch}
-                disabled={aiLoading}
-              >
-                {aiLoading ? <Loader2 className="h-5 w-5 animate-spin text-accent" /> : <Sparkles className="h-5 w-5 text-accent" />}
-                AI DISPATCH
-             </Button>
-             <Button className="bg-primary hover:bg-primary/90 text-white h-16 rounded-3xl px-12 flex-1 md:flex-none font-black text-xs uppercase tracking-widest shadow-2xl shadow-primary/30 glow-accent">
-              <Plus className="mr-3 h-6 w-6" /> NEW DISPATCH
+          <div className="flex items-center gap-3">
+            <Button variant="ghost" className="rounded-xl h-11 gap-2 font-bold text-slate-600">
+              <Filter className="h-4 w-4" /> Filters
+            </Button>
+            <Button variant="ghost" className="rounded-xl h-11 gap-2 font-bold text-slate-600">
+              <Download className="h-4 w-4" /> Export
             </Button>
           </div>
         </div>
 
-        <Card className="border-none shadow-[0_32px_64px_-12px_rgba(0,0,0,0.12)] rounded-[3rem] overflow-hidden bg-white/80 backdrop-blur-xl border border-white/50">
-          <Table>
-            <TableHeader className="bg-slate-50/80 border-b border-slate-100">
-              <TableRow className="hover:bg-transparent">
-                <TableHead className="font-black text-[10px] uppercase tracking-[0.3em] py-8 px-10 text-slate-400">Dispatch Details</TableHead>
-                <TableHead className="font-black text-[10px] uppercase tracking-[0.3em] text-slate-400">Route Vector</TableHead>
-                <TableHead className="font-black text-[10px] uppercase tracking-[0.3em] text-slate-400">Operational Status</TableHead>
-                <TableHead className="font-black text-[10px] uppercase tracking-[0.3em] text-slate-400">Assigned Assets</TableHead>
-                <TableHead className="font-black text-[10px] uppercase tracking-[0.3em] text-slate-400">Telemetry Delta</TableHead>
-                <TableHead className="text-right font-black text-[10px] uppercase tracking-[0.3em] text-slate-400 px-10">System Actions</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {filteredTrips.map((trip) => (
-                <TableRow key={trip.id} className="hover:bg-accent/5 transition-all duration-300 border-slate-50 group">
-                  <TableCell className="py-8 px-10">
-                    <div className="flex items-center gap-5">
-                      <div className="h-14 w-14 glass-card rounded-[1.5rem] flex items-center justify-center group-hover:scale-110 transition-transform">
-                         <Box className="h-7 w-7 text-primary opacity-60" />
-                      </div>
-                      <div className="flex flex-col">
-                        <span className="font-black text-primary text-base tracking-tighter">{trip.id}</span>
-                        <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">{trip.client}</span>
-                      </div>
+        <Table>
+          <TableHeader className="bg-slate-50/50">
+            <TableRow className="hover:bg-transparent">
+              <TableHead className="py-6 px-8 text-[10px] font-black uppercase tracking-[0.2em] text-slate-400">Dispatch Details</TableHead>
+              <TableHead className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400">Route Vector</TableHead>
+              <TableHead className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400">Operational Status</TableHead>
+              <TableHead className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400">Asset Cluster</TableHead>
+              <TableHead className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 text-right px-8">Actions</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {filteredTrips.map((trip) => (
+              <TableRow key={trip.id} className="group transition-all hover:bg-slate-50/50 border-slate-50">
+                <TableCell className="py-6 px-8">
+                  <div className="flex items-center gap-4">
+                    <div className="h-12 w-12 rounded-2xl bg-slate-100 flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform">
+                      <Box className="h-6 w-6 text-slate-400" />
                     </div>
-                  </TableCell>
-                  <TableCell>
-                    <div className="flex items-center gap-4">
-                      <div className="flex flex-col">
-                        <span className="text-xs font-black text-slate-900 uppercase tracking-tight">{trip.pickup}</span>
-                        <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Origin</span>
-                      </div>
-                      <div className="h-px w-8 bg-slate-200 relative">
-                        <div className="absolute right-0 top-1/2 -translate-y-1/2 translate-x-1/2">
-                          <ArrowRight className="h-3 w-3 text-accent" />
-                        </div>
-                      </div>
-                      <div className="flex flex-col">
-                        <span className="text-xs font-black text-accent uppercase tracking-tight">{trip.drop}</span>
-                        <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Dest</span>
-                      </div>
+                    <div className="flex flex-col">
+                      <span className="text-sm font-black text-slate-900 leading-none mb-1">{trip.id}</span>
+                      <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">{trip.client}</span>
                     </div>
-                  </TableCell>
-                  <TableCell>
-                    <Badge variant="outline" className={`px-5 py-2 font-black text-[10px] uppercase tracking-[0.15em] rounded-full border-none shadow-sm ${getStatusColor(trip.status)}`}>
-                      {trip.status}
-                    </Badge>
-                  </TableCell>
-                  <TableCell>
-                    <div className="flex flex-col gap-1">
-                      <div className="flex items-center gap-2">
-                        <div className="h-2 w-2 rounded-full bg-accent animate-pulse" />
-                        <span className="text-sm font-black text-primary tracking-tight">{trip.vehicleReg}</span>
-                      </div>
-                      <span className="text-[10px] font-bold text-slate-400 uppercase tracking-[0.2em]">{trip.driverName}</span>
+                  </div>
+                </TableCell>
+                <TableCell>
+                  <div className="flex items-center gap-4">
+                    <div className="flex flex-col">
+                      <span className="text-xs font-black text-slate-900 uppercase">{trip.pickup}</span>
+                      <span className="text-[9px] font-bold text-slate-400 uppercase">Origin</span>
                     </div>
-                  </TableCell>
-                  <TableCell>
-                    <div className={`inline-flex items-center gap-2 px-4 py-2 rounded-2xl text-[11px] font-black shadow-inner ${trip.actualFuelL > trip.expectedFuelL + 15 ? "bg-rose-50 text-rose-600" : "bg-emerald-50 text-emerald-600"}`}>
-                      <Fuel className="h-4 w-4" />
-                      {Math.round(trip.actualFuelL - trip.expectedFuelL)} L
+                    <ArrowRight className="h-4 w-4 text-primary opacity-50" />
+                    <div className="flex flex-col">
+                      <span className="text-xs font-black text-primary uppercase">{trip.drop}</span>
+                      <span className="text-[9px] font-bold text-slate-400 uppercase">Dest</span>
                     </div>
-                  </TableCell>
-                  <TableCell className="text-right px-10">
-                    <div className="flex justify-end gap-3 opacity-0 group-hover:opacity-100 transition-opacity">
-                      {stateFlow[trip.status]?.map((next) => (
-                        <Button 
-                          key={next} 
-                          size="sm" 
-                          variant="outline" 
-                          className="h-10 px-5 rounded-2xl text-[10px] font-black uppercase tracking-widest border-slate-100 hover:bg-accent hover:text-primary transition-all shadow-sm"
-                          onClick={() => handleStatusChange(trip.id, trip.status, next)}
-                        >
-                          {next}
-                        </Button>
-                      ))}
-                      <Button variant="ghost" size="icon" className="h-10 w-10 text-rose-500 rounded-2xl hover:bg-rose-50">
-                        <AlertCircle className="h-5 w-5" />
+                  </div>
+                </TableCell>
+                <TableCell>
+                  <Badge className={cn(
+                    "px-4 py-1.5 rounded-full text-[10px] font-black uppercase tracking-widest border-none shadow-sm",
+                    trip.status === "InTransit" ? "bg-emerald-500 text-white" :
+                    trip.status === "Delayed" ? "bg-rose-500 text-white animate-pulse-soft" :
+                    "bg-slate-100 text-slate-600"
+                  )}>
+                    {trip.status}
+                  </Badge>
+                </TableCell>
+                <TableCell>
+                  <div className="flex flex-col">
+                    <span className="text-sm font-black text-slate-900 tracking-tight">{trip.vehicleReg}</span>
+                    <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">{trip.driverName}</span>
+                  </div>
+                </TableCell>
+                <TableCell className="text-right px-8">
+                  <div className="flex justify-end gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                    {stateFlow[trip.status]?.map((next) => (
+                      <Button 
+                        key={next} 
+                        size="sm" 
+                        variant="secondary" 
+                        className="h-8 px-4 rounded-xl text-[10px] font-black uppercase tracking-widest"
+                        onClick={() => handleStatusChange(trip.id, trip.status, next)}
+                      >
+                        {next}
                       </Button>
-                    </div>
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </Card>
-      </div>
+                    ))}
+                    <Button variant="ghost" size="icon" className="h-8 w-8 rounded-xl text-slate-400 hover:text-slate-900">
+                      <MoreVertical className="h-4 w-4" />
+                    </Button>
+                  </div>
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </Card>
 
       <Dialog open={showAiDialog} onOpenChange={setShowAiDialog}>
-        <DialogContent className="max-w-2xl rounded-[3rem] p-10 overflow-hidden border-none shadow-3xl bg-primary text-white">
-          <div className="absolute -top-24 -right-24 h-64 w-64 bg-accent/20 rounded-full blur-3xl" />
-          <DialogHeader className="relative z-10">
-            <div className="flex items-center gap-4 mb-6">
-              <div className="p-4 bg-accent rounded-[1.5rem] glow-accent">
-                <Sparkles className="h-8 w-8 text-primary" />
+        <DialogContent className="max-w-2xl rounded-[2.5rem] p-0 overflow-hidden border-none shadow-2xl bg-white">
+          <div className="h-32 bg-primary relative flex items-center px-10">
+            <div className="absolute inset-0 bg-gradient-to-r from-primary to-primary/80" />
+            <div className="relative z-10 flex items-center gap-4">
+              <div className="h-14 w-14 bg-white/20 rounded-2xl flex items-center justify-center backdrop-blur-md">
+                <Sparkles className="h-8 w-8 text-white" />
               </div>
-              <div>
-                <DialogTitle className="text-3xl font-black uppercase tracking-tighter">AI Dispatch Match</DialogTitle>
-                <DialogDescription className="text-accent font-bold uppercase tracking-[0.3em] text-[10px]">Optimization Engine v9.2</DialogDescription>
+              <div className="text-white">
+                <DialogTitle className="text-2xl font-black uppercase tracking-tighter">AI Logic Match</DialogTitle>
+                <p className="text-[10px] font-bold uppercase tracking-[0.3em] opacity-70">Logistics Optimization Engine</p>
               </div>
             </div>
-          </DialogHeader>
+          </div>
 
           {dispatchResult && (
-            <div className="space-y-8 relative z-10">
-              <div className="p-8 bg-white/5 backdrop-blur-md rounded-[2.5rem] border border-white/10 italic text-xl font-medium leading-relaxed">
+            <div className="p-10 space-y-8">
+              <div className="p-6 bg-slate-50 rounded-2xl border border-slate-100 italic text-lg font-medium text-slate-700 leading-relaxed shadow-inner">
                 "{dispatchResult.reasoning}"
               </div>
 
               <div className="grid grid-cols-2 gap-6">
-                <div className="p-6 bg-white/5 rounded-[2rem] border border-white/10">
-                  <span className="text-[10px] font-black uppercase tracking-widest text-accent block mb-2">Assigned Vehicle</span>
+                <div className="p-5 bg-white border border-slate-100 rounded-2xl shadow-sm">
+                  <span className="text-[10px] font-black uppercase tracking-widest text-primary block mb-3">Asset Assigned</span>
                   <div className="flex items-center gap-3">
-                    <div className="h-10 w-10 bg-accent/20 rounded-xl flex items-center justify-center">
-                      <Box className="h-5 w-5 text-accent" />
+                    <div className="h-10 w-10 bg-indigo-50 rounded-xl flex items-center justify-center">
+                      <Truck className="h-5 w-5 text-primary" />
                     </div>
-                    <span className="text-2xl font-black">{dispatchResult.recommendedVehicleId}</span>
+                    <span className="text-xl font-black text-slate-900">{dispatchResult.recommendedVehicleId}</span>
                   </div>
                 </div>
-                <div className="p-6 bg-white/5 rounded-[2rem] border border-white/10">
-                  <span className="text-[10px] font-black uppercase tracking-widest text-accent block mb-2">Assigned Driver</span>
+                <div className="p-5 bg-white border border-slate-100 rounded-2xl shadow-sm">
+                  <span className="text-[10px] font-black uppercase tracking-widest text-primary block mb-3">Driver Vetted</span>
                   <div className="flex items-center gap-3">
-                    <div className="h-10 w-10 bg-accent/20 rounded-xl flex items-center justify-center">
-                      <CheckCircle2 className="h-5 w-5 text-accent" />
+                    <div className="h-10 w-10 bg-indigo-50 rounded-xl flex items-center justify-center">
+                      <CheckCircle2 className="h-5 w-5 text-primary" />
                     </div>
-                    <span className="text-2xl font-black">{dispatchResult.recommendedDriverId}</span>
+                    <span className="text-xl font-black text-slate-900">{dispatchResult.recommendedDriverId}</span>
                   </div>
                 </div>
               </div>
 
-              <div className="flex items-center justify-between p-8 bg-accent rounded-[2rem] text-primary">
-                <div>
-                  <span className="text-[10px] font-black uppercase tracking-widest block mb-1">Efficiency Score</span>
+              <div className="flex items-center justify-between p-8 bg-slate-900 rounded-[2rem] text-white">
+                <div className="space-y-1">
+                  <span className="text-[10px] font-black uppercase tracking-widest text-primary block">Match Confidence</span>
                   <span className="text-5xl font-black tracking-tighter">{dispatchResult.estimatedEfficiencyScore}%</span>
                 </div>
-                <Button className="bg-primary text-white h-16 px-10 rounded-2xl font-black text-xs uppercase tracking-widest hover:bg-primary/90">
-                  CONFIRM DISPATCH
+                <Button className="bg-primary hover:bg-primary/90 text-white h-16 px-10 rounded-2xl font-black text-xs uppercase tracking-[0.2em] shadow-lg shadow-primary/20">
+                  Accept Recommendation
                 </Button>
               </div>
             </div>
           )}
         </DialogContent>
       </Dialog>
-    </DashboardLayout>
+    </div>
   );
 }
