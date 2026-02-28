@@ -1,12 +1,11 @@
-
 'use client';
 
 /**
  * @fileOverview LogiFlow Mock API and Data Layer.
- * Provides data persistence via LocalStorage and simulates backend operations.
+ * Provides rich data persistence via LocalStorage and simulates backend operations.
  */
 
-const stateFlow: Record<string, string[]> = {
+export const stateFlow: Record<string, string[]> = {
   Draft: ["ReadyForPickup"],
   ReadyForPickup: ["InTransit", "Canceled"],
   InTransit: ["Delayed", "OutForDelivery", "Delivered"],
@@ -53,7 +52,7 @@ export function genVehicle(i: number) {
     regNo: `${rto}${randInt(10, 99)}AB${randInt(1000, 9999)}`,
     type: pick(VEH_TYPES),
     make: pick(MAKES),
-    status: pick(["Active", "Maintenance", "Idle"]),
+    status: pick(["Active", "Active", "Maintenance", "Idle"]),
     odometerKm: randInt(50000, 300000),
     insurance: addDaysISO(randInt(-30, 300)),
     permit: addDaysISO(randInt(10, 500)),
@@ -74,17 +73,26 @@ export function genDriver(i: number) {
 export function genTrip(i: number, vehicles: any[], drivers: any[]) {
   const v = pick(vehicles);
   const d = pick(drivers);
+  const status = pick(["InTransit", "ReadyForPickup", "Draft", "Delayed"]);
   return {
     id: `TRP-${1000 + i}`,
-    client: pick(["Raj Industries", "Zenith Steel", "Prime Traders"]),
+    client: pick(["Raj Industries", "Zenith Steel", "Prime Traders", "Om Logistics"]),
     pickup: pick(CITIES),
     drop: pick(CITIES),
-    status: pick(["InTransit", "ReadyForPickup", "Draft"]),
+    status,
     vehicleReg: v?.regNo,
+    vehicleId: v?.id,
     driverName: d?.name,
+    driverId: d?.id,
     expectedFuelL: randInt(100, 300),
-    actualFuelL: randInt(100, 320),
-    gps: { lat: 21.1458 + (Math.random() - 0.5) * 0.5, lng: 79.0882 + (Math.random() - 0.5) * 0.5, speed: randInt(20, 80) }
+    actualFuelL: status === "Delayed" ? randInt(320, 400) : randInt(100, 320),
+    revenue: randInt(15000, 85000),
+    gps: { 
+      lat: 21.1458 + (Math.random() - 0.5) * 0.5, 
+      lng: 79.0882 + (Math.random() - 0.5) * 0.5, 
+      speed: status === "InTransit" ? randInt(40, 80) : 0 
+    },
+    lastUpdate: new Date().toLocaleString()
   };
 }
 
@@ -97,16 +105,32 @@ export const logiFlowApi = {
   
   updateTrip: (id: string, patch: any) => {
     const trips = safeJsonParse(localStorage.getItem("trips"), []);
-    const updated = trips.map((t: any) => t.id === id ? { ...t, ...patch } : t);
+    const updated = trips.map((t: any) => t.id === id ? { ...t, ...patch, lastUpdate: new Date().toLocaleString() } : t);
     localStorage.setItem("trips", JSON.stringify(updated));
     return updated;
   },
 
+  createTicket: (data: any) => {
+    const tickets = safeJsonParse(localStorage.getItem("tickets"), []);
+    const ticket = { id: `TKT-${2000 + tickets.length}`, status: "Open", createdOn: new Date().toISOString().slice(0, 10), ...data };
+    tickets.unshift(ticket);
+    localStorage.setItem("tickets", JSON.stringify(tickets));
+    return tickets;
+  },
+
+  logAudit: (data: any) => {
+    const audit = safeJsonParse(localStorage.getItem("audit"), []);
+    const entry = { id: `AUD-${Date.now()}`, time: new Date().toLocaleString(), ...data };
+    audit.unshift(entry);
+    localStorage.setItem("audit", JSON.stringify(audit));
+    return audit;
+  },
+
   ensureSeed: () => {
     if (!localStorage.getItem("vehicles")) {
-      const v = Array.from({ length: 20 }).map((_, i) => genVehicle(i));
-      const d = Array.from({ length: 15 }).map((_, i) => genDriver(i));
-      const t = Array.from({ length: 30 }).map((_, i) => genTrip(i, v, d));
+      const v = Array.from({ length: 25 }).map((_, i) => genVehicle(i));
+      const d = Array.from({ length: 20 }).map((_, i) => genDriver(i));
+      const t = Array.from({ length: 40 }).map((_, i) => genTrip(i, v, d));
       localStorage.setItem("vehicles", JSON.stringify(v));
       localStorage.setItem("drivers", JSON.stringify(d));
       localStorage.setItem("trips", JSON.stringify(t));
