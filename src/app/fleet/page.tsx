@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useMemo, useRef } from "react";
+import { useState, useEffect, useMemo } from "react";
 import DashboardLayout from "../dashboard/layout";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -11,15 +11,11 @@ import {
   Sparkles, 
   Loader2, 
   Navigation,
-  Crosshair,
   Wifi,
-  Terminal,
-  ChevronRight,
-  Zap,
-  Radio,
   Target,
-  Layers,
-  Box
+  Clock,
+  ChevronRight,
+  Filter
 } from "lucide-react";
 import { routeOptimizationSuggestions } from "@/ai/flows/route-optimization-suggestions";
 import type { RouteOptimizationSuggestionsOutput } from "@/ai/flows/route-optimization-suggestions";
@@ -32,7 +28,6 @@ export default function FleetPage() {
   const [selectedVehicle, setSelectedVehicle] = useState<any>(null);
   const [optimizationResult, setOptimizationResult] = useState<RouteOptimizationSuggestionsOutput | null>(null);
   const [loading, setLoading] = useState(false);
-  const [telemetry, setTelemetry] = useState<any[]>([]);
   const { toast } = useToast();
 
   useEffect(() => {
@@ -43,20 +38,9 @@ export default function FleetPage() {
       setTrips(t);
       setVehicles(v);
       if (!selectedVehicle && v.length > 0) setSelectedVehicle(v[0]);
-      
-      const active = t.filter(x => x.status === 'InTransit');
-      if (active.length > 0) {
-        const random = active[Math.floor(Math.random() * active.length)];
-        setTelemetry(prev => [{
-          id: Date.now(),
-          time: new Date().toLocaleTimeString(),
-          msg: `SIG_LOCK: ${random.vehicleReg} @ ${Math.round(random.gps.speed)}km/h VECTOR: OK`,
-          type: random.status === 'Delayed' ? 'error' : 'info'
-        }, ...prev].slice(0, 50));
-      }
     };
     load();
-    const interval = setInterval(load, 3000);
+    const interval = setInterval(load, 5000);
     return () => clearInterval(interval);
   }, [selectedVehicle]);
 
@@ -70,11 +54,11 @@ export default function FleetPage() {
         vehicleProfile: `${selectedVehicle.type}, ${selectedVehicle.make}`,
       });
       setOptimizationResult(result);
-      toast({ title: "AI Core Synced", description: "Strategic vector calculated." });
+      toast({ title: "Route Optimized", description: "The best delivery vector has been calculated." });
     } catch (error) {
       toast({
-        title: "Link Interrupted",
-        description: "AI processing timeout.",
+        title: "Optimization Error",
+        description: "Failed to connect to the AI route engine.",
         variant: "destructive",
       });
     } finally {
@@ -88,199 +72,190 @@ export default function FleetPage() {
 
   return (
     <DashboardLayout>
-      <div className="grid gap-10 lg:grid-cols-4 animate-in fade-in duration-1000">
-        <div className="lg:col-span-3 space-y-10">
-          <Card className="border-none shadow-3xl overflow-hidden min-h-[650px] relative bg-slate-950 rounded-[3.5rem] border-[12px] border-slate-900 tactical-border">
-            <div className="scanline" />
-            
-            {/* SVG Tactical Display */}
-            <div className="absolute inset-0">
-               <svg viewBox="0 0 800 600" className="w-full h-full opacity-10">
-                  <circle cx="400" cy="300" r="100" fill="none" stroke="#4ECDC4" strokeWidth="0.5" strokeDasharray="5,5" />
-                  <circle cx="400" cy="300" r="200" fill="none" stroke="#4ECDC4" strokeWidth="0.5" strokeDasharray="5,5" />
-                  <circle cx="400" cy="300" r="300" fill="none" stroke="#4ECDC4" strokeWidth="0.5" strokeDasharray="5,5" />
-                  <line x1="400" y1="0" x2="400" y2="600" stroke="#4ECDC4" strokeWidth="0.2" />
-                  <line x1="0" y1="300" x2="800" y2="300" stroke="#4ECDC4" strokeWidth="0.2" />
-               </svg>
-               {activeTracking.map((t) => (
-                  <div 
-                    key={t.id} 
-                    className="absolute transition-all duration-[3000ms] ease-linear cursor-pointer"
-                    style={{ 
-                      top: `${(t.gps.lat - 20.8) * 1000 % 100}%`, 
-                      left: `${(t.gps.lng - 78.8) * 1000 % 100}%` 
-                    }}
-                    onClick={() => setSelectedVehicle(vehicles.find(v => v.regNo === t.vehicleReg))}
-                  >
-                    <div className="relative group">
-                       <div className={`h-5 w-5 rounded-full border-4 border-white animate-pulse shadow-[0_0_20px_rgba(255,255,255,0.6)] ${t.status === 'Delayed' ? 'bg-rose-500 shadow-rose-500/80' : 'bg-accent shadow-accent/80'}`} />
-                       <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-6 hidden group-hover:block bg-slate-900/98 backdrop-blur-xl text-white p-6 rounded-[2rem] shadow-3xl text-[10px] font-black whitespace-nowrap z-50 ring-2 ring-white/10 w-64">
-                         <div className="flex items-center justify-between mb-4">
-                            <div className="flex items-center gap-3">
-                              <div className="h-2 w-2 rounded-full bg-accent animate-ping" />
-                              <span className="text-sm uppercase tracking-tighter">{t.vehicleReg}</span>
-                            </div>
-                            <Badge className="bg-white/10 text-accent border-none text-[8px] tracking-widest uppercase">ACTIVE</Badge>
-                         </div>
-                         <div className="grid grid-cols-2 gap-6 text-slate-400 font-bold uppercase text-[9px] tracking-widest border-t border-white/10 pt-4">
-                           <div className="flex flex-col gap-1">
-                             <span className="opacity-40">VELOCITY</span>
-                             <span className="text-white text-xs">{Math.round(t.gps.speed)} KM/H</span>
+      <div className="flex flex-col gap-8">
+        <div className="flex items-center justify-between">
+          <div>
+            <h1 className="text-2xl font-bold text-slate-900">Fleet Monitoring</h1>
+            <p className="text-sm text-slate-500 font-medium">Global positioning and route optimization</p>
+          </div>
+          <div className="flex items-center gap-3">
+            <Button variant="outline" className="gap-2">
+              <Filter className="h-4 w-4" /> Filter Assets
+            </Button>
+            <Button className="bg-primary text-white gap-2">
+              <Activity className="h-4 w-4" /> Asset Report
+            </Button>
+          </div>
+        </div>
+
+        <div className="grid gap-8 lg:grid-cols-4">
+          <div className="lg:col-span-3 space-y-8">
+            {/* Professional Map Canvas (Simulated) */}
+            <Card className="border-slate-200 shadow-sm overflow-hidden h-[600px] relative bg-slate-50">
+              <div className="absolute inset-0 bg-white/50 pattern-grid-slate-100" />
+              
+              <div className="relative w-full h-full">
+                 <svg viewBox="0 0 800 600" className="w-full h-full opacity-20 pointer-events-none">
+                    <path d="M100 200 Q 400 100 700 400" fill="none" stroke="#64748B" strokeWidth="1" strokeDasharray="5,5" />
+                    <path d="M50 400 L 750 450" fill="none" stroke="#64748B" strokeWidth="0.5" />
+                 </svg>
+
+                 {activeTracking.map((t) => (
+                    <div 
+                      key={t.id} 
+                      className="absolute transition-all duration-[2000ms] cursor-pointer group"
+                      style={{ 
+                        top: `${(t.gps.lat - 20.8) * 1000 % 100}%`, 
+                        left: `${(t.gps.lng - 78.8) * 1000 % 100}%` 
+                      }}
+                      onClick={() => setSelectedVehicle(vehicles.find(v => v.regNo === t.vehicleReg))}
+                    >
+                      <div className="relative">
+                         <div className={`h-4 w-4 rounded-full border-2 border-white shadow-lg ${t.status === 'Delayed' ? 'bg-rose-500' : 'bg-emerald-500'}`} />
+                         
+                         <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 hidden group-hover:block bg-white border border-slate-200 p-3 rounded-lg shadow-xl z-50 min-w-[180px]">
+                           <div className="flex justify-between items-center mb-1">
+                             <p className="text-xs font-bold text-slate-900">{t.vehicleReg}</p>
+                             <Badge className="text-[8px] h-4 bg-slate-100 text-slate-600 border-none">{t.status}</Badge>
                            </div>
-                           <div className="flex flex-col gap-1">
-                             <span className="opacity-40">VECTOR</span>
-                             <span className="text-white text-xs">{t.status}</span>
-                           </div>
+                           <p className="text-[10px] text-slate-500 font-medium">{Math.round(t.gps.speed)} km/h • {t.drop}</p>
                          </div>
+                      </div>
+                    </div>
+                 ))}
+              </div>
+
+              {/* Map Controls */}
+              <div className="absolute top-6 left-6 flex flex-col gap-2">
+                 <div className="bg-white p-4 rounded-xl shadow-md border border-slate-200 w-64">
+                    <div className="flex items-center gap-2 mb-4">
+                      <div className="h-2 w-2 rounded-full bg-emerald-500" />
+                      <span className="text-xs font-bold text-slate-900">Active Units: {activeTracking.length}</span>
+                    </div>
+                    <div className="space-y-3">
+                       <div className="flex justify-between items-center text-[10px] font-bold text-slate-500">
+                         <span>STABLE DISPATCH</span>
+                         <span className="text-slate-900">{activeTracking.filter(t => t.status !== 'Delayed').length}</span>
+                       </div>
+                       <div className="flex justify-between items-center text-[10px] font-bold text-slate-500">
+                         <span>DELAYED/CRITICAL</span>
+                         <span className="text-rose-600">{activeTracking.filter(t => t.status === 'Delayed').length}</span>
                        </div>
                     </div>
-                  </div>
-               ))}
-            </div>
-            
-            <div className="absolute top-10 left-10 space-y-6">
-               <div className="bg-slate-900/90 backdrop-blur-2xl p-8 rounded-[2.5rem] border border-white/10 shadow-2xl w-72">
-                  <h3 className="text-white font-black text-[10px] uppercase tracking-[0.4em] mb-6 flex items-center gap-3">
-                    <Radio className="h-4 w-4 text-accent animate-pulse" />
-                    Operational Grid
-                  </h3>
-                  <div className="space-y-6">
-                     <div className="flex items-center justify-between group cursor-pointer">
-                       <div className="flex items-center gap-3 text-[11px] text-white font-black uppercase tracking-widest">
-                         <div className="h-2 w-2 rounded-full bg-accent shadow-[0_0_10px_#4ECDC4]" />
-                         NOMINAL VECTOR
-                       </div>
-                       <span className="text-[12px] font-black text-accent">{activeTracking.filter(t => t.status !== 'Delayed').length}</span>
-                     </div>
-                     <div className="flex items-center justify-between group cursor-pointer">
-                       <div className="flex items-center gap-3 text-[11px] text-white font-black uppercase tracking-widest">
-                         <div className="h-2 w-2 rounded-full bg-rose-500 shadow-[0_0_10px_#FF6B6B]" />
-                         CRITICAL DELTA
-                       </div>
-                       <span className="text-[12px] font-black text-rose-500">{activeTracking.filter(t => t.status === 'Delayed').length}</span>
-                     </div>
-                  </div>
-                  <div className="mt-8 pt-6 border-t border-white/10 flex items-center justify-between text-[10px] font-black uppercase text-slate-500 tracking-widest">
-                    <span>GRID STATUS</span>
-                    <span className="text-emerald-400">OPTIMIZED</span>
-                  </div>
-               </div>
-            </div>
+                 </div>
+              </div>
+            </Card>
 
-            <div className="absolute bottom-10 left-1/2 -translate-x-1/2 flex gap-6">
-                <Button variant="ghost" className="bg-slate-900/70 backdrop-blur-xl text-white hover:bg-white/10 rounded-2xl h-16 px-8 font-black text-xs uppercase tracking-[0.3em] border border-white/10 shadow-2xl">
-                   <Target className="mr-3 h-5 w-5 text-accent" /> LOCK ASSETS
-                </Button>
-                <Button className="bg-accent hover:bg-accent/95 text-primary font-black rounded-2xl h-16 px-10 shadow-2xl shadow-accent/20 text-xs uppercase tracking-[0.3em]">
-                   <Layers className="mr-3 h-5 w-5" /> REGEN GRID
-                </Button>
-            </div>
-          </Card>
+            {optimizationResult && (
+              <Card className="border-slate-200 shadow-sm overflow-hidden rounded-2xl animate-in slide-in-from-bottom duration-500">
+                <CardHeader className="bg-indigo-600 text-white p-6">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-4">
+                      <div className="p-2 bg-white/20 rounded-lg">
+                        <Sparkles className="h-5 w-5 text-white" />
+                      </div>
+                      <div>
+                        <CardTitle className="text-lg font-bold">Smart Route Recommendation</CardTitle>
+                        <p className="text-xs text-indigo-100 font-medium mt-0.5">Calculated by AI Route Engine</p>
+                      </div>
+                    </div>
+                    <Badge className="bg-white text-indigo-600 border-none font-bold">Optimal Path</Badge>
+                  </div>
+                </CardHeader>
+                <CardContent className="p-8 space-y-6">
+                  <div className="p-6 bg-slate-50 rounded-xl border border-slate-200 italic text-lg font-medium text-slate-700 leading-relaxed">
+                    "{optimizationResult.suggestedRoute}"
+                  </div>
+                  <div className="grid grid-cols-2 gap-4">
+                    <div className="p-5 bg-white border border-slate-200 rounded-xl flex items-center gap-4">
+                      <div className="h-10 w-10 rounded-lg bg-slate-100 flex items-center justify-center">
+                        <Clock className="h-5 w-5 text-slate-500" />
+                      </div>
+                      <div>
+                        <p className="text-[10px] text-slate-500 font-bold uppercase tracking-wider">Estimated Time</p>
+                        <p className="text-xl font-bold text-slate-900">{optimizationResult.estimatedTime}</p>
+                      </div>
+                    </div>
+                    <div className="p-5 bg-white border border-slate-200 rounded-xl flex items-center gap-4">
+                      <div className="h-10 w-10 rounded-lg bg-slate-100 flex items-center justify-center">
+                        <MapPin className="h-5 w-5 text-slate-500" />
+                      </div>
+                      <div>
+                        <p className="text-[10px] text-slate-500 font-bold uppercase tracking-wider">Distance</p>
+                        <p className="text-xl font-bold text-slate-900">{optimizationResult.estimatedDistance}</p>
+                      </div>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            )}
+          </div>
 
-          {optimizationResult && (
-            <Card className="border-none shadow-2xl bg-primary text-white overflow-hidden rounded-[3rem] animate-in slide-in-from-bottom duration-1000 tactical-border">
-              <CardHeader className="flex flex-row items-center justify-between border-b border-white/10 p-10">
-                <CardTitle className="flex items-center gap-6">
-                  <div className="bg-accent p-4 rounded-2xl glow-accent">
-                    <Sparkles className="h-8 w-8 text-primary" />
-                  </div>
-                  <div>
-                    <h3 className="text-2xl font-black tracking-tighter uppercase">Neural Strategic Optimization</h3>
-                    <p className="text-[10px] text-accent font-black tracking-[0.4em] uppercase mt-1">AI Logistics Logic v9.2 - Vector Resolved</p>
-                  </div>
-                </CardTitle>
-                <Badge className="bg-accent text-primary font-black px-6 py-2.5 rounded-full uppercase text-[10px] tracking-[0.2em] border-none">Priority Alpha</Badge>
+          {/* Right Sidebar */}
+          <div className="space-y-8">
+            <Card className="border-slate-200 shadow-sm h-fit">
+              <CardHeader className="border-b border-slate-100 px-6 py-4">
+                <CardTitle className="text-sm font-bold text-slate-900">Live Status Feed</CardTitle>
               </CardHeader>
-              <CardContent className="p-10 space-y-10">
-                <div className="p-10 bg-white/5 backdrop-blur-xl rounded-[2.5rem] border border-white/10 italic text-2xl font-medium leading-relaxed tracking-tight text-glow">
-                  "{optimizationResult.suggestedRoute}"
-                </div>
-                <div className="grid grid-cols-2 gap-8">
-                  <div className="bg-white/5 p-10 rounded-[2.5rem] border border-white/10 relative overflow-hidden group">
-                    <div className="absolute top-0 right-0 p-4 opacity-5 group-hover:opacity-10 transition-opacity">
-                      <Clock className="h-20 w-20" />
+              <CardContent className="p-4 overflow-y-auto max-h-[300px] custom-scrollbar">
+                <div className="space-y-4">
+                  {trips.slice(0, 10).map((t, i) => (
+                    <div key={i} className="flex items-start gap-3">
+                      <div className={`h-2 w-2 rounded-full mt-1.5 shrink-0 ${t.status === 'Delayed' ? 'bg-rose-500' : 'bg-emerald-500'}`} />
+                      <div>
+                        <p className="text-[11px] font-bold text-slate-900">{t.vehicleReg} Status Update</p>
+                        <p className="text-[10px] text-slate-500">{t.status} @ {Math.round(t.gps.speed)} km/h</p>
+                        <p className="text-[9px] text-slate-400 mt-0.5">{new Date().toLocaleTimeString()}</p>
+                      </div>
                     </div>
-                    <span className="text-[10px] text-accent block font-black uppercase tracking-[0.3em] mb-4">Estimated TTA</span>
-                    <span className="text-4xl font-black tracking-tighter">{optimizationResult.estimatedTime}</span>
-                  </div>
-                  <div className="bg-white/5 p-10 rounded-[2.5rem] border border-white/10 relative overflow-hidden group">
-                    <div className="absolute top-0 right-0 p-4 opacity-5 group-hover:opacity-10 transition-opacity">
-                      <MapPin className="h-20 w-20" />
-                    </div>
-                    <span className="text-[10px] text-accent block font-black uppercase tracking-[0.3em] mb-4">Distance Vector</span>
-                    <span className="text-4xl font-black tracking-tighter">{optimizationResult.estimatedDistance}</span>
-                  </div>
+                  ))}
                 </div>
               </CardContent>
             </Card>
-          )}
-        </div>
 
-        <div className="space-y-10">
-          <Card className="border-none shadow-2xl rounded-[2.5rem] bg-slate-900 overflow-hidden h-[500px] flex flex-col tactical-border">
-            <CardHeader className="p-8 border-b border-white/5 bg-slate-950/50">
-              <CardTitle className="text-[10px] font-black text-white uppercase tracking-[0.4em] flex items-center gap-3">
-                <Terminal className="h-4 w-4 text-accent" />
-                Live Telemetry Terminal
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="p-6 flex-1 overflow-y-auto custom-scrollbar matrix-feed bg-slate-950">
-              <div className="space-y-2">
-                {telemetry.map(t => (
-                  <div key={t.id} className={`${t.type === 'error' ? 'text-rose-400' : 'text-emerald-400'} flex items-start gap-3`}>
-                    <span className="opacity-30 font-bold shrink-0">[{t.time}]</span>
-                    <span className="font-medium">{t.msg}</span>
-                  </div>
-                ))}
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card className="border-none shadow-2xl rounded-[3rem] bg-white overflow-hidden tactical-border">
-            <CardHeader className="p-8 border-b border-slate-100">
-              <CardTitle className="text-[10px] font-black text-primary uppercase tracking-[0.4em] flex items-center gap-3">
-                <Zap className="h-4 w-4 text-accent" />
-                Asset Target Focus
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="p-10 space-y-8">
-              {selectedVehicle ? (
-                <>
-                  <div className="space-y-6">
-                    <div className="p-6 bg-slate-50 rounded-[2rem] border border-slate-100 shadow-inner">
-                      <span className="text-[9px] text-slate-400 font-black uppercase tracking-[0.3em] block mb-2">Asset Identifier</span>
-                      <span className="text-2xl font-black text-primary tracking-tighter">{selectedVehicle.regNo}</span>
-                    </div>
-                    <div className="grid grid-cols-2 gap-4">
-                      <div className="p-6 bg-slate-50 rounded-[2rem] border border-slate-100 shadow-inner">
-                        <span className="text-[9px] text-slate-400 font-black uppercase tracking-[0.3em] block mb-2">Stat Vector</span>
-                        <Badge variant="outline" className={`font-black text-[9px] uppercase tracking-widest border-2 ${selectedVehicle.status === 'Active' ? 'text-emerald-600 border-emerald-100 bg-emerald-50' : 'text-rose-600 border-rose-100 bg-rose-50'}`}>
-                          {selectedVehicle.status}
-                        </Badge>
+            <Card className="border-slate-200 shadow-sm">
+              <CardHeader className="border-b border-slate-100 px-6 py-4">
+                <CardTitle className="text-sm font-bold text-slate-900">Selected Asset Details</CardTitle>
+              </CardHeader>
+              <CardContent className="p-6 space-y-6">
+                {selectedVehicle ? (
+                  <>
+                    <div className="space-y-4">
+                      <div className="p-4 bg-slate-50 rounded-xl border border-slate-100">
+                        <span className="text-[10px] text-slate-500 font-bold uppercase tracking-wider block mb-1">Asset ID</span>
+                        <span className="text-lg font-bold text-slate-900">{selectedVehicle.regNo}</span>
                       </div>
-                      <div className="p-6 bg-slate-50 rounded-[2rem] border border-slate-100 shadow-inner">
-                        <span className="text-[9px] text-slate-400 font-black uppercase tracking-[0.3em] block mb-2">Maintenance</span>
-                        <span className="text-xs font-black text-primary">{selectedVehicle.odometerKm > 200000 ? "CRITICAL" : "NOMINAL"}</span>
+                      <div className="grid grid-cols-2 gap-3">
+                        <div className="p-3 bg-white border border-slate-100 rounded-xl">
+                          <span className="text-[9px] text-slate-400 font-bold uppercase block mb-1">Status</span>
+                          <Badge variant="outline" className={`h-5 text-[9px] border-none ${selectedVehicle.status === 'Active' ? 'text-emerald-600 bg-emerald-50' : 'text-rose-600 bg-rose-50'}`}>
+                            {selectedVehicle.status}
+                          </Badge>
+                        </div>
+                        <div className="p-3 bg-white border border-slate-100 rounded-xl">
+                          <span className="text-[9px] text-slate-400 font-bold uppercase block mb-1">Distance</span>
+                          <span className="text-xs font-bold text-slate-900">{(selectedVehicle.odometerKm / 1000).toFixed(1)}k km</span>
+                        </div>
                       </div>
                     </div>
+                    
+                    <Button 
+                      className="w-full bg-primary text-white font-bold h-12 rounded-xl transition-all"
+                      onClick={handleOptimize}
+                      disabled={loading}
+                    >
+                      {loading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Sparkles className="mr-2 h-4 w-4" />}
+                      Optimize Route
+                    </Button>
+                  </>
+                ) : (
+                  <div className="text-center py-12 text-slate-400 text-xs font-medium italic">
+                    Select an asset on the map
                   </div>
-                  
-                  <Button 
-                    className="w-full bg-slate-900 hover:bg-slate-800 text-white font-black h-20 rounded-[2rem] shadow-2xl text-[11px] uppercase tracking-[0.3em] transition-all group"
-                    onClick={handleOptimize}
-                    disabled={loading}
-                  >
-                    {loading ? <Loader2 className="mr-3 h-5 w-5 animate-spin" /> : <Sparkles className="mr-3 h-5 w-5 text-accent group-hover:scale-125 transition-transform" />}
-                    Compute Neural Vector
-                  </Button>
-                </>
-              ) : (
-                <div className="text-center py-20 text-slate-300 italic text-[10px] font-black uppercase tracking-[0.4em] animate-pulse">
-                  Searching grid for signal...
-                </div>
-              )}
-            </CardContent>
-          </Card>
+                )}
+              </CardContent>
+            </Card>
+          </div>
         </div>
       </div>
     </DashboardLayout>

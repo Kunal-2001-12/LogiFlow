@@ -5,46 +5,47 @@
 @layer base {
   :root {
     --background: 210 40% 98%;
-    --foreground: 188 60% 5%;
+    --foreground: 222 47% 11%;
     --card: 0 0% 100%;
-    --card-foreground: 188 60% 10%;
+    --card-foreground: 222 47% 11%;
     --popover: 0 0% 100%;
-    --popover-foreground: 188 60% 10%;
-    --primary: 188 56% 23%;
-    --primary-foreground: 0 0% 100%;
-    --secondary: 210 40% 96%;
-    --secondary-foreground: 188 56% 23%;
-    --muted: 210 40% 90%;
-    --muted-foreground: 215 16% 47%;
-    --accent: 176 56% 55%;
-    --accent-foreground: 188 56% 10%;
-    --destructive: 0 84% 60%;
-    --destructive-foreground: 0 0% 98%;
-    --border: 214 32% 91%;
-    --input: 214 32% 91%;
-    --ring: 188 56% 23%;
-    --radius: 1.5rem;
+    --popover-foreground: 222 47% 11%;
+    --primary: 221.2 83.2% 53.3%;
+    --primary-foreground: 210 40% 98%;
+    --secondary: 210 40% 96.1%;
+    --secondary-foreground: 222.2 47.4% 11.2%;
+    --muted: 210 40% 96.1%;
+    --muted-foreground: 215.4 16.3% 46.9%;
+    --accent: 210 40% 96.1%;
+    --accent-foreground: 222.2 47.4% 11.2%;
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 210 40% 98%;
+    --border: 214.3 31.8% 91.4%;
+    --input: 214.3 31.8% 91.4%;
+    --ring: 221.2 83.2% 53.3%;
+    --radius: 0.75rem;
   }
+
   .dark {
-    --background: 188 60% 5%;
+    --background: 222.2 84% 4.9%;
     --foreground: 210 40% 98%;
-    --card: 188 60% 8%;
+    --card: 222.2 84% 4.9%;
     --card-foreground: 210 40% 98%;
-    --popover: 188 60% 8%;
+    --popover: 222.2 84% 4.9%;
     --popover-foreground: 210 40% 98%;
-    --primary: 176 56% 55%;
-    --primary-foreground: 188 60% 5%;
-    --secondary: 188 60% 15%;
-    --secondary-foreground: 176 56% 95%;
-    --muted: 188 30% 15%;
-    --muted-foreground: 215 20% 65%;
-    --accent: 176 56% 55%;
-    --accent-foreground: 188 60% 5%;
-    --destructive: 0 62% 30%;
-    --destructive-foreground: 0 0% 98%;
-    --border: 188 30% 15%;
-    --input: 188 30% 15%;
-    --ring: 176 56% 55%;
+    --primary: 217.2 91.2% 59.8%;
+    --primary-foreground: 222.2 47.4% 11.2%;
+    --secondary: 217.2 32.6% 17.5%;
+    --secondary-foreground: 210 40% 98%;
+    --muted: 217.2 32.6% 17.5%;
+    --muted-foreground: 215 20.2% 65.1%;
+    --accent: 217.2 32.6% 17.5%;
+    --accent-foreground: 210 40% 98%;
+    --destructive: 0 62.8% 30.6%;
+    --destructive-foreground: 210 40% 98%;
+    --border: 217.2 32.6% 17.5%;
+    --input: 217.2 32.6% 17.5%;
+    --ring: 224.3 76.3% 48%;
   }
 }
 
@@ -53,48 +54,12 @@
     @apply border-border;
   }
   body {
-    @apply bg-background text-foreground font-body antialiased;
-    background-image: radial-gradient(circle at 50% 50%, rgba(78, 205, 196, 0.05) 0%, transparent 100%);
+    @apply bg-background text-foreground antialiased;
   }
 }
 
-.command-center-grid {
-  background-size: 40px 40px;
-  background-image: linear-gradient(to right, rgba(78, 205, 196, 0.03) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(78, 205, 196, 0.03) 1px, transparent 1px);
-}
-
-.glass-card {
-  @apply bg-white/80 backdrop-blur-xl border border-white/40 shadow-[0_32px_64px_-12px_rgba(0,0,0,0.08)];
-}
-
-.glow-accent {
-  box-shadow: 0 0 40px -10px hsla(var(--accent), 0.6);
-}
-
-.scanline {
-  width: 100%;
-  height: 2px;
-  z-index: 10;
-  background: linear-gradient(to bottom, rgba(78, 205, 196, 0) 0%, rgba(78, 205, 196, 0.4) 50%, rgba(78, 205, 196, 0) 100%);
-  opacity: 0.1;
-  position: absolute;
-  top: 0;
-  animation: scanline 8s linear infinite;
-  pointer-events: none;
-}
-
-@keyframes scanline {
-  0% { top: 0%; }
-  100% { top: 100%; }
-}
-
-.text-glow {
-  text-shadow: 0 0 10px hsla(var(--accent), 0.4);
-}
-
 .custom-scrollbar::-webkit-scrollbar {
-  width: 5px;
+  width: 6px;
 }
 
 .custom-scrollbar::-webkit-scrollbar-track {
@@ -102,24 +67,9 @@
 }
 
 .custom-scrollbar::-webkit-scrollbar-thumb {
-  @apply bg-slate-300 rounded-full hover:bg-accent transition-colors;
+  @apply bg-slate-200 rounded-full hover:bg-slate-300 transition-colors;
 }
 
-.matrix-feed {
-  @apply font-mono text-[10px] leading-tight opacity-80;
-  mask-image: linear-gradient(to bottom, black 50%, transparent 100%);
-}
-
-.tactical-border {
-  @apply relative;
-}
-
-.tactical-border::before {
-  content: '';
-  @apply absolute top-0 left-0 w-2 h-2 border-t-2 border-l-2 border-accent;
-}
-
-.tactical-border::after {
-  content: '';
-  @apply absolute bottom-0 right-0 w-2 h-2 border-b-2 border-r-2 border-accent;
+.glass-card {
+  @apply bg-white border border-slate-200 shadow-sm;
 }
