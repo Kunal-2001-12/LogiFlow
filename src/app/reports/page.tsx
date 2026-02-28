@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useEffect, useState, useMemo } from "react";
@@ -9,7 +8,7 @@ import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, 
   PieChart, Pie, Cell 
 } from "recharts";
-import { FileDown, TrendingUp, Users, Truck, Clock, Download } from "lucide-react";
+import { FileDown, TrendingUp, Users, Truck, Clock, Download, ShieldCheck } from "lucide-react";
 import { logiFlowApi } from "@/lib/logiflow-api";
 import { useToast } from "@/hooks/use-toast";
 
