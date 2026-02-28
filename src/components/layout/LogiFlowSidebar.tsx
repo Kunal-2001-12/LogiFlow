@@ -14,7 +14,8 @@ import {
   FileText,
   Activity,
   History,
-  ShieldCheck
+  ShieldCheck,
+  Fuel
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -22,6 +23,7 @@ const menuItems = [
   { name: "Dashboard", icon: LayoutDashboard, href: "/dashboard" },
   { name: "Trips & Orders", icon: Package, href: "/orders" },
   { name: "Fleet Live", icon: MapPin, href: "/fleet" },
+  { name: "Fuel Analytics", icon: Fuel, href: "/fuel" },
   { name: "Maintenance", icon: Wrench, href: "/maintenance" },
   { name: "Reports", icon: FileText, href: "/reports" },
   { name: "Audit Trail", icon: History, href: "/audit" },
@@ -63,10 +65,16 @@ export function LogiFlowSidebar() {
         ))}
       </nav>
       <div className="p-4 border-t border-white/10">
-        <div className="flex items-center gap-3 px-4 py-3 text-white/60 hover:text-white cursor-pointer transition-colors">
+        <Link
+          href="/settings"
+          className={cn(
+            "flex items-center gap-3 px-4 py-3 rounded-lg transition-all hover:bg-white/10",
+            pathname === "/settings" ? "bg-accent text-primary font-bold" : "text-white/60 hover:text-white"
+          )}
+        >
           <Settings className="w-5 h-5" />
           <span>Settings</span>
-        </div>
+        </Link>
       </div>
     </aside>
   );
