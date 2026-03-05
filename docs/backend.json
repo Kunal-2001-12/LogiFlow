@@ -1,0 +1,62 @@
+
+{
+  "entities": {
+    "Trip": {
+      "title": "Trip",
+      "description": "A logistics trip from pickup to destination.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "client": { "type": "string" },
+        "pickup": { "type": "string" },
+        "drop": { "type": "string" },
+        "status": { "type": "string", "enum": ["Draft", "ReadyForPickup", "InTransit", "Delayed", "OutForDelivery", "Delivered", "Canceled"] },
+        "vehicleId": { "type": "string" },
+        "driverId": { "type": "string" },
+        "revenue": { "type": "number" },
+        "actualFuelL": { "type": "number" },
+        "expectedFuelL": { "type": "number" }
+      },
+      "required": ["id", "client", "pickup", "drop", "status"]
+    },
+    "Vehicle": {
+      "title": "Vehicle",
+      "description": "A fleet asset.",
+      "type": "object",
+      "properties": {
+        "regNo": { "type": "string" },
+        "type": { "type": "string" },
+        "status": { "type": "string" },
+        "odometerKm": { "type": "number" }
+      }
+    },
+    "Alert": {
+      "title": "System Alert",
+      "description": "An operational exception alert.",
+      "type": "object",
+      "properties": {
+        "type": { "type": "string" },
+        "message": { "type": "string" },
+        "severity": { "type": "string", "enum": ["low", "medium", "high", "critical"] },
+        "timestamp": { "type": "string" }
+      }
+    }
+  },
+  "auth": {
+    "providers": ["google.com", "password"]
+  },
+  "firestore": {
+    "/trips/{tripId}": {
+      "schema": { "$ref": "#/backend/entities/Trip" },
+      "description": "Active logistics trips."
+    },
+    "/vehicles/{vehicleId}": {
+      "schema": { "$ref": "#/backend/entities/Vehicle" },
+      "description": "Fleet asset registry."
+    },
+    "/alerts/{alertId}": {
+      "schema": { "$ref": "#/backend/entities/Alert" },
+      "description": "System generated operational alerts."
+    }
+  }
+}
